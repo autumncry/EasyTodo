@@ -1,0 +1,38 @@
+# EasyTodo
+
+EasyTodo 是用于 macOS 和 iPhone 的原生待办应用。任务保存在本机，可通过局域网在设备之间同步。
+
+## 列表与层级
+
+区域用来组织项目。项目可以独立出现在侧栏，也可以归入一个区域。任务树支持五级：项目中的主任务是第 1 级，每个标题、任务或检查项再向下占一级。区域和项目作为容器，不计入这五级。既有较深的任务树仍能读取，也可以向上整理。
+
+任务方框随层级逐步缩小。点方框切换完成状态，点箭头展开子项。按住方框旁的拖动区域，把条目拖到同级条目的上沿或下沿即可排序，移动父项会带上整棵子树。要改变归属，可使用移动、缩进或取消缩进。Mac 侧栏也支持拖动区域和项目，以及在同级置顶。
+
+## 新建、完成和回收站
+
+- Mac 在列表底部点加号或按 ⌘N，录入后按回车保存。iPhone 使用右下角的加号。从项目、日程或标签页新建会保留对应的归属或属性。
+- 勾选父项会一并完成仍开放的子项。完成项先以删除线留在原列表，右上角「归档已完成」会把它们收进「已完成」，保留层级和来源。
+- 反勾可以取消完成。撤销一次父项的批量完成时，先前独立完成的子项保持原状态。
+- 回收站支持恢复、彻底删除与清空。彻底删除会保留用于设备同步的标识，避免离线设备的旧快照重新创建条目。
+
+## 构建和测试
+
+使用 Xcode 打开 `EasyTodo.xcodeproj`，选择 `EasyTodo` scheme 和 Mac 或 iPhone 模拟器。部署目标为 macOS 15 和 iOS 18。工程已提交；修改 `project.yml` 后可用 XcodeGen 的 `xcodegen generate` 重新生成。
+
+```sh
+xcodebuild -project EasyTodo.xcodeproj -scheme EasyTodo \
+  -configuration Debug -destination 'platform=macOS' build
+
+xcodebuild -project EasyTodo.xcodeproj -scheme EasyTodo \
+  -configuration Debug -destination 'generic/platform=iOS Simulator' build
+
+Tests/run-regressions.sh
+```
+
+在自己的 iPhone 上运行时，请在 Xcode 中选择自己的开发团队和可签名的 Bundle Identifier。团队设置也可写入本机的 `Config/LocalSigning.xcconfig`。真机签名配置由使用者自行管理。
+
+## 数据与同步
+
+两端使用 SwiftUI 和 SwiftData。局域网同步使用 MultipeerConnectivity，首次使用需允许本地网络访问。应用会自动连接附近运行 EasyTodo 的设备，并交换全量任务快照，按 UUID 和修改时间合并。当前版本没有用户配对验证，请仅在可信网络中使用。CloudKit 默认关闭。
+
+新数据库首次打开时导入原创示例「周末出行」，来自 `EasyTodo/Resources/seed.json`。已有数据库继续使用自己的任务和层级。开发期间使用过其他欢迎示例的设备，可在本地的 `EasyTodo/Resources/MigrationTemplates/` 保留原迁移模板 `legacy-seed.json`，供识别旧副本；该文件不在版本库中。

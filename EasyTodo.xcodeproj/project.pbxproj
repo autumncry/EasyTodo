@@ -1,0 +1,468 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1D96EE22D8FA790A8803EFE7 /* IOSTaskRowReordering.swift in Sources */ = {isa = PBXBuildFile; fileRef = 634B5B8F79646D32AB3353BA /* IOSTaskRowReordering.swift */; };
+		2312987A15EDA79CCD4F2EC1 /* SmartList.swift in Sources */ = {isa = PBXBuildFile; fileRef = C83D1D5FB2E2B1C49DC4ACEF /* SmartList.swift */; };
+		2C43EE2B30DB4F4B9E92EEEF /* EasyTodoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D9EFAD366C4EBEA5751678D /* EasyTodoApp.swift */; };
+		355A180F334AE2F8EC436A67 /* SidebarOrganization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39025FD759CE2DE0C2E109D8 /* SidebarOrganization.swift */; };
+		3B6EFB35129EE616B6557D5B /* MacSidebarDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6877AB1FFF42B0863C7A8115 /* MacSidebarDrop.swift */; };
+		42A06107A710F17885F44E99 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83D7467416EBBF29DB8E9C37 /* RootView.swift */; };
+		5AC75281B2A9ADCD3374E9AD /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73334BB7C18FF487F7C274D5 /* Models.swift */; };
+		600F2B7210F966BA1D7BB66A /* SyncSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8C4570EE9DD7C737F660B8D /* SyncSnapshot.swift */; };
+		70C68A40B648E1DF9F742369 /* LANSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 949EAE1C46AD5AB0231CBAA4 /* LANSyncEngine.swift */; };
+		772A530E84276112C32673B7 /* SeedLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCD08BFC20E716EF04C2DBFD /* SeedLoader.swift */; };
+		7FECA4BE826AAF035FA765CF /* ItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCCEC4643872305F09557A4F /* ItemDetailView.swift */; };
+		9EFF8E5CA3E7FEA35B92A94D /* ItemActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 641B99F28996DCBDD3011201 /* ItemActions.swift */; };
+		A1D3280182BEB6C0805F372A /* seed.json in Resources */ = {isa = PBXBuildFile; fileRef = B2DF9569FDCA88DA1407B141 /* seed.json */; };
+		A7073A050D61FE3FFE5C9E00 /* MigrationTemplates in Resources */ = {isa = PBXBuildFile; fileRef = E47EB94197AEDCE93E617D4F /* MigrationTemplates */; };
+		A74C7B8BDFBCDAEF8F45F5CA /* TaskRowReordering.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F38E28ECF65B3E24A0675D6 /* TaskRowReordering.swift */; };
+		AF5083E7A400DA8F639D0C1B /* DraftCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34FFEAFB2077C627EBE94C19 /* DraftCard.swift */; };
+		B24A1069067493D76FC3C067 /* ItemOrdering.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B6C9E5B9E9969B5F4EE00B4 /* ItemOrdering.swift */; };
+		BD67CD9D197E8686447C67F6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FACA8B774A4D4D2BB53337B9 /* Assets.xcassets */; };
+		CCE96E94965E349F7C0829BF /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AD045EE404CC34B4B73DC0A /* SidebarView.swift */; };
+		E2EC1ACB4F76262BD9CCDD3F /* ItemRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A645595B6A511B61CC4F851 /* ItemRowView.swift */; };
+		F06927985E8FC88A3E49014C /* ItemListPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C2B9321694648578C5F2955 /* ItemListPane.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1AD045EE404CC34B4B73DC0A /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
+		34FFEAFB2077C627EBE94C19 /* DraftCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DraftCard.swift; sourceTree = "<group>"; };
+		39025FD759CE2DE0C2E109D8 /* SidebarOrganization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarOrganization.swift; sourceTree = "<group>"; };
+		4C147F1B4ED1CCBA478595D3 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		5C2B9321694648578C5F2955 /* ItemListPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemListPane.swift; sourceTree = "<group>"; };
+		5D9EFAD366C4EBEA5751678D /* EasyTodoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EasyTodoApp.swift; sourceTree = "<group>"; };
+		634B5B8F79646D32AB3353BA /* IOSTaskRowReordering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSTaskRowReordering.swift; sourceTree = "<group>"; };
+		641B99F28996DCBDD3011201 /* ItemActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemActions.swift; sourceTree = "<group>"; };
+		6877AB1FFF42B0863C7A8115 /* MacSidebarDrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSidebarDrop.swift; sourceTree = "<group>"; };
+		6B6C9E5B9E9969B5F4EE00B4 /* ItemOrdering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemOrdering.swift; sourceTree = "<group>"; };
+		73334BB7C18FF487F7C274D5 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		7F38E28ECF65B3E24A0675D6 /* TaskRowReordering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRowReordering.swift; sourceTree = "<group>"; };
+		83D7467416EBBF29DB8E9C37 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		949EAE1C46AD5AB0231CBAA4 /* LANSyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LANSyncEngine.swift; sourceTree = "<group>"; };
+		95015E1C8C35B4EAE7C799D3 /* EasyTodo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = EasyTodo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9A645595B6A511B61CC4F851 /* ItemRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemRowView.swift; sourceTree = "<group>"; };
+		B2DF9569FDCA88DA1407B141 /* seed.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = seed.json; sourceTree = "<group>"; };
+		BCCEC4643872305F09557A4F /* ItemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailView.swift; sourceTree = "<group>"; };
+		C83D1D5FB2E2B1C49DC4ACEF /* SmartList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartList.swift; sourceTree = "<group>"; };
+		D402F99D068F512801E46896 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		DCD08BFC20E716EF04C2DBFD /* SeedLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedLoader.swift; sourceTree = "<group>"; };
+		E47EB94197AEDCE93E617D4F /* MigrationTemplates */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MigrationTemplates; path = EasyTodo/Resources/MigrationTemplates; sourceTree = SOURCE_ROOT; };
+		E8C4570EE9DD7C737F660B8D /* SyncSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncSnapshot.swift; sourceTree = "<group>"; };
+		FACA8B774A4D4D2BB53337B9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0D3EA9D978F2C1E1084F64F1 /* EasyTodo */ = {
+			isa = PBXGroup;
+			children = (
+				63D93130192CB3997E260969 /* App */,
+				F6C97067A95B0C7401879003 /* Models */,
+				C7EB52F05D303FEFF5C04C83 /* Resources */,
+				FB915F7987DF23AB8E2298F6 /* Shared */,
+				FA185712A9CD50136CF73946 /* Sync */,
+				EC0AAD507466A1D750BCB7FC /* Views */,
+				D402F99D068F512801E46896 /* Info.plist */,
+			);
+			path = EasyTodo;
+			sourceTree = "<group>";
+		};
+		26C4C702921F159F9E70F067 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				95015E1C8C35B4EAE7C799D3 /* EasyTodo.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		57A9BDE2BB3B398991BA94C5 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				4C147F1B4ED1CCBA478595D3 /* Signing.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		63D93130192CB3997E260969 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				5D9EFAD366C4EBEA5751678D /* EasyTodoApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		65F28272901142E8C347EA0B = {
+			isa = PBXGroup;
+			children = (
+				57A9BDE2BB3B398991BA94C5 /* Config */,
+				0D3EA9D978F2C1E1084F64F1 /* EasyTodo */,
+				26C4C702921F159F9E70F067 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C7EB52F05D303FEFF5C04C83 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				FACA8B774A4D4D2BB53337B9 /* Assets.xcassets */,
+				E47EB94197AEDCE93E617D4F /* MigrationTemplates */,
+				B2DF9569FDCA88DA1407B141 /* seed.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		EC0AAD507466A1D750BCB7FC /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				34FFEAFB2077C627EBE94C19 /* DraftCard.swift */,
+				634B5B8F79646D32AB3353BA /* IOSTaskRowReordering.swift */,
+				BCCEC4643872305F09557A4F /* ItemDetailView.swift */,
+				5C2B9321694648578C5F2955 /* ItemListPane.swift */,
+				9A645595B6A511B61CC4F851 /* ItemRowView.swift */,
+				6877AB1FFF42B0863C7A8115 /* MacSidebarDrop.swift */,
+				83D7467416EBBF29DB8E9C37 /* RootView.swift */,
+				1AD045EE404CC34B4B73DC0A /* SidebarView.swift */,
+				7F38E28ECF65B3E24A0675D6 /* TaskRowReordering.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		F6C97067A95B0C7401879003 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				73334BB7C18FF487F7C274D5 /* Models.swift */,
+				DCD08BFC20E716EF04C2DBFD /* SeedLoader.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		FA185712A9CD50136CF73946 /* Sync */ = {
+			isa = PBXGroup;
+			children = (
+				949EAE1C46AD5AB0231CBAA4 /* LANSyncEngine.swift */,
+				E8C4570EE9DD7C737F660B8D /* SyncSnapshot.swift */,
+			);
+			path = Sync;
+			sourceTree = "<group>";
+		};
+		FB915F7987DF23AB8E2298F6 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				641B99F28996DCBDD3011201 /* ItemActions.swift */,
+				6B6C9E5B9E9969B5F4EE00B4 /* ItemOrdering.swift */,
+				39025FD759CE2DE0C2E109D8 /* SidebarOrganization.swift */,
+				C83D1D5FB2E2B1C49DC4ACEF /* SmartList.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4154BD92B48FD50CF2ADB1EB /* EasyTodo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 37D3F7BB17DB0224D731B019 /* Build configuration list for PBXNativeTarget "EasyTodo" */;
+			buildPhases = (
+				0EB88BE6F69F619340B0B45A /* Sources */,
+				FDBDCCE75A7A4EA3236F0716 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = EasyTodo;
+			packageProductDependencies = (
+			);
+			productName = EasyTodo;
+			productReference = 95015E1C8C35B4EAE7C799D3 /* EasyTodo.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6FDBE30E8159F1E3486838C4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					4154BD92B48FD50CF2ADB1EB = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 2B836B1E3F8F2D1F2250905F /* Build configuration list for PBXProject "EasyTodo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 65F28272901142E8C347EA0B;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 26C4C702921F159F9E70F067 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4154BD92B48FD50CF2ADB1EB /* EasyTodo */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		FDBDCCE75A7A4EA3236F0716 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BD67CD9D197E8686447C67F6 /* Assets.xcassets in Resources */,
+				A7073A050D61FE3FFE5C9E00 /* MigrationTemplates in Resources */,
+				A1D3280182BEB6C0805F372A /* seed.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0EB88BE6F69F619340B0B45A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AF5083E7A400DA8F639D0C1B /* DraftCard.swift in Sources */,
+				2C43EE2B30DB4F4B9E92EEEF /* EasyTodoApp.swift in Sources */,
+				1D96EE22D8FA790A8803EFE7 /* IOSTaskRowReordering.swift in Sources */,
+				9EFF8E5CA3E7FEA35B92A94D /* ItemActions.swift in Sources */,
+				7FECA4BE826AAF035FA765CF /* ItemDetailView.swift in Sources */,
+				F06927985E8FC88A3E49014C /* ItemListPane.swift in Sources */,
+				B24A1069067493D76FC3C067 /* ItemOrdering.swift in Sources */,
+				E2EC1ACB4F76262BD9CCDD3F /* ItemRowView.swift in Sources */,
+				70C68A40B648E1DF9F742369 /* LANSyncEngine.swift in Sources */,
+				3B6EFB35129EE616B6557D5B /* MacSidebarDrop.swift in Sources */,
+				5AC75281B2A9ADCD3374E9AD /* Models.swift in Sources */,
+				42A06107A710F17885F44E99 /* RootView.swift in Sources */,
+				772A530E84276112C32673B7 /* SeedLoader.swift in Sources */,
+				355A180F334AE2F8EC436A67 /* SidebarOrganization.swift in Sources */,
+				CCE96E94965E349F7C0829BF /* SidebarView.swift in Sources */,
+				2312987A15EDA79CCD4F2EC1 /* SmartList.swift in Sources */,
+				600F2B7210F966BA1D7BB66A /* SyncSnapshot.swift in Sources */,
+				A74C7B8BDFBCDAEF8F45F5CA /* TaskRowReordering.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		15F6C78427C39FA89046378A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4C147F1B4ED1CCBA478595D3 /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 6;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		79F66E9F1A71A0398F9CA483 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				"CODE_SIGNING_ALLOWED[sdk=iphoneos*]" = YES;
+				CODE_SIGNING_REQUIRED = NO;
+				"CODE_SIGNING_REQUIRED[sdk=iphoneos*]" = YES;
+				CODE_SIGN_IDENTITY = "-";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Development";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = EasyTodo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.caorunyu.easytodo;
+				PRODUCT_NAME = EasyTodo;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		8AC973292147CC2D3D5E8A30 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4C147F1B4ED1CCBA478595D3 /* Signing.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 6;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		FAAC98F51D82072E175FA81B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				"CODE_SIGNING_ALLOWED[sdk=iphoneos*]" = YES;
+				CODE_SIGNING_REQUIRED = NO;
+				"CODE_SIGNING_REQUIRED[sdk=iphoneos*]" = YES;
+				CODE_SIGN_IDENTITY = "-";
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Development";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = EasyTodo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.caorunyu.easytodo;
+				PRODUCT_NAME = EasyTodo;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2B836B1E3F8F2D1F2250905F /* Build configuration list for PBXProject "EasyTodo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				15F6C78427C39FA89046378A /* Debug */,
+				8AC973292147CC2D3D5E8A30 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		37D3F7BB17DB0224D731B019 /* Build configuration list for PBXNativeTarget "EasyTodo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FAAC98F51D82072E175FA81B /* Debug */,
+				79F66E9F1A71A0398F9CA483 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6FDBE30E8159F1E3486838C4 /* Project object */;
+}

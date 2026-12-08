@@ -1,0 +1,61 @@
+name: EasyTodo
+options:
+  bundleIdPrefix: com.caorunyu
+  deploymentTarget:
+    macOS: "15.0"
+    iOS: "18.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "6"
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_STRICT_CONCURRENCY: minimal
+targets:
+  EasyTodo:
+    type: application
+    supportedDestinations: [macOS, iOS]
+    info:
+      path: EasyTodo/Info.plist
+      properties:
+        CFBundleDisplayName: EasyTodo
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSApplicationCategoryType: public.app-category.productivity
+        NSLocalNetworkUsageDescription: 用于在你的 Mac 与 iPhone 之间直接同步待办，数据不经过任何服务器。
+        NSBonjourServices:
+          - _easytodo-sync._tcp
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.caorunyu.easytodo.sidebar-node
+            UTTypeDescription: EasyTodo Sidebar Item
+            UTTypeConformsTo:
+              - public.data
+          - UTTypeIdentifier: com.caorunyu.easytodo.task-order
+            UTTypeDescription: EasyTodo Task Order
+            UTTypeConformsTo:
+              - public.data
+        UILaunchScreen: {}
+    sources:
+      - path: EasyTodo
+        excludes:
+          - Resources/MigrationTemplates
+      - path: EasyTodo/Resources/MigrationTemplates
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.caorunyu.easytodo
+        PRODUCT_NAME: EasyTodo
+        ENABLE_PREVIEWS: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGNING_ALLOWED: NO
+        "CODE_SIGNING_ALLOWED[sdk=iphoneos*]": YES
+        "CODE_SIGNING_REQUIRED[sdk=iphoneos*]": YES
+        "CODE_SIGN_IDENTITY[sdk=iphoneos*]": "Apple Development"

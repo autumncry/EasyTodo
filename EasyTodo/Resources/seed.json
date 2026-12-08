@@ -1,0 +1,125 @@
+{
+  "source": "EasyTodo sample project",
+  "tags": [
+    "出行",
+    "采购",
+    "待确认"
+  ],
+  "items": [
+    {
+      "id": "weekend-trip",
+      "title": "周末出行",
+      "kind": 1,
+      "status": 0,
+      "notes": "把出发前的准备分给几个小任务，到出发那天逐项核对。",
+      "tags": [],
+      "children": [
+        {
+          "id": "trip-prep",
+          "title": "出发前",
+          "kind": 2,
+          "status": 0,
+          "notes": "",
+          "tags": [],
+          "children": [
+            {
+              "id": "trip-train",
+              "title": "确认交通",
+              "kind": 3,
+              "status": 0,
+              "notes": "",
+              "tags": [],
+              "children": [
+                {
+                  "id": "trip-departure",
+                  "title": "核对去程时间",
+                  "kind": 4,
+                  "status": 0,
+                  "notes": "",
+                  "tags": [],
+                  "children": []
+                },
+                {
+                  "id": "trip-return",
+                  "title": "保存返程车次",
+                  "kind": 4,
+                  "status": 0,
+                  "notes": "",
+                  "tags": [],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "trip-room",
+              "title": "预订住处",
+              "kind": 3,
+              "status": 0,
+              "notes": "记下入住时间和行李寄存安排。",
+              "tags": [],
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "trip-bag",
+          "title": "收拾行李",
+          "kind": 2,
+          "status": 0,
+          "notes": "",
+          "tags": [],
+          "children": [
+            {
+              "id": "trip-pack",
+              "title": "整理随身包",
+              "kind": 3,
+              "status": 0,
+              "notes": "",
+              "tags": [],
+              "children": [
+                {
+                  "id": "trip-cable",
+                  "title": "充电线",
+                  "kind": 4,
+                  "status": 0,
+                  "notes": "",
+                  "tags": [],
+                  "children": []
+                },
+                {
+                  "id": "trip-power",
+                  "title": "备用电池",
+                  "kind": 4,
+                  "status": 0,
+                  "notes": "",
+                  "tags": [],
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "trip-rain",
+              "title": "带上雨具",
+              "kind": 3,
+              "status": 0,
+              "notes": "",
+              "tags": [],
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "trip-expenses",
+          "title": "记录旅途开支",
+          "kind": 3,
+          "status": 0,
+          "notes": "",
+          "tags": [
+            "出行"
+          ],
+          "children": []
+        }
+      ]
+    }
+  ]
+}

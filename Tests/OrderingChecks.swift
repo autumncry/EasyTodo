@@ -80,21 +80,23 @@ struct OrderingChecks {
                    "Sparse moves touched unrelated records")
 
         let tied = make("Legacy ties", 400, kind: .project)
-        let x = make("X", 0, parent: tied)
-        let y = make("Y", 0, parent: tied, kind: .heading)
-        let z = make("Z", 0, parent: tied)
+        let x = make("X", 2048, parent: tied)
+        let y = make("Y", 2048, parent: tied, kind: .heading)
+        let z = make("Z", 2048, parent: tied)
         let archived = make("Archived", 0, parent: tied)
         archived.status = .completed
         let trash = make("Trashed", 0, parent: tied)
         trash.deletedAt = Date()
         let hiddenRevisions = [archived, trash].map(\.modifiedAt)
         let previousX = x.modifiedAt
+        let previousZ = z.modifiedAt
         try db.save()
         try expect(tied.activeChildren.map(\.id) == [x.id, y.id, z.id], "Ties not ordered by stable identity")
         try expect(try ItemActions.reorder(z, relativeTo: y, after: false, context: db), "Legacy tied-rank drop rejected")
         try expect(tied.activeChildren.map(\.id) == [x.id, z.id, y.id] &&
                    Set(tied.activeChildren.map(\.sortIndex)).count == 3, "Tied ranks not normalized in one save")
-        try expect(x.modifiedAt > previousX, "Normalized rank had no new sync revision")
+        try expect(x.modifiedAt > previousX && z.modifiedAt > previousZ && z.sortIndex == 2048,
+                   "Moved item and normalized neighbor must advance their sync revisions")
         try expect(!ItemActions.canReorder(archived, relativeTo: z) && !ItemActions.canReorder(z, relativeTo: trash) &&
                    [archived, trash].map(\.modifiedAt) == hiddenRevisions, "Archived or deleted ranks were modified")
         x.sortIndex = 1

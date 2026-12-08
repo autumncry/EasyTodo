@@ -61,7 +61,7 @@ enum ItemOrdering {
             ordered.insert(source, at: index)
             changes = ordered.enumerated().compactMap { offset, item in
                 let newRank = Double(offset + 1) * 1024
-                return newRank == item.sortIndex ? nil : (item, newRank)
+                return newRank == item.sortIndex && item.id != source.id ? nil : (item, newRank)
             }
         }
         let previous = changes.map { (item: $0.0, index: $0.0.sortIndex, revision: $0.0.modifiedAt) }

@@ -138,21 +138,23 @@ struct ItemDetailView: View {
                 ChecklistRowView(item: child, reorderSession: checklistReorder)
                     .modifier(TaskRowDrop(item: child, session: checklistReorder, section: "checklist"))
             }
-            HStack(spacing: 8) {
-                Image(systemName: "plus")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-                TextField(ItemActions.canAdd(.checklist, under: item) ? "新增检查项" : "已达层级上限（5 层）",
-                          text: $newChecklist)
-                    .disabled(!ItemActions.canAdd(.checklist, under: item))
-                    .textFieldStyle(.plain)
-                    .onSubmit {
-                        let name = newChecklist.trimmingCharacters(in: .whitespaces)
-                        guard !name.isEmpty else { return }
-                        if ItemActions.addChecklistItem(to: item, title: name, context: context) {
-                            newChecklist = ""
+            if item.kind.canContainChildren && !item.isInTrash {
+                HStack(spacing: 8) {
+                    Image(systemName: "plus")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                    TextField(ItemActions.canAdd(.checklist, under: item) ? "新增检查项" : "已达层级上限（5 层）",
+                              text: $newChecklist)
+                        .disabled(!ItemActions.canAdd(.checklist, under: item))
+                        .textFieldStyle(.plain)
+                        .onSubmit {
+                            let name = newChecklist.trimmingCharacters(in: .whitespaces)
+                            guard !name.isEmpty else { return }
+                            if ItemActions.addChecklistItem(to: item, title: name, context: context) {
+                                newChecklist = ""
+                            }
                         }
-                    }
+                }
             }
         }
     }
@@ -215,13 +217,15 @@ struct ItemDetailView: View {
             }
             .accessibilityLabel("移动条目")
 
-            Button {
-                ItemActions.addChecklistItem(to: item, title: "新检查项", context: context)
-            } label: {
-                Image(systemName: "checklist")
+            if item.kind.canContainChildren {
+                Button {
+                    ItemActions.addChecklistItem(to: item, title: "新检查项", context: context)
+                } label: {
+                    Image(systemName: "checklist")
+                }
+                .disabled(!ItemActions.canAdd(.checklist, under: item))
+                .help("新增检查项，任务层级最多 5 层")
             }
-            .disabled(!ItemActions.canAdd(.checklist, under: item))
-            .help("新增检查项，任务层级最多 5 层")
 
             Spacer()
 

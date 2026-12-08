@@ -380,7 +380,7 @@ struct ItemListPane: View {
                         if row.item.isInTrash {
                             trashedRow(row.item)
                         } else {
-                            activeRow(row, section: section.id)
+                            activeRow(row, section: section)
                         }
                     }
                 } header: {
@@ -402,16 +402,16 @@ struct ItemListPane: View {
         .listStyle(.inset)
     }
 
-    private func activeRow(_ row: FlatRow, section: String) -> some View {
+    private func activeRow(_ row: FlatRow, section: RowSection) -> some View {
         ItemRowView(item: row.item,
                     depth: row.depth,
                     hasChildren: row.hasChildren,
                     isCollapsed: isCollapsed(row.id),
                     onToggleCollapse: { toggleCollapse(row.id) },
-                    reorderSession: reorderSession, section: section,
+                    reorderSession: reorderSession, section: section.id,
                     sourcePath: row.sourcePath ?? (usesFilteredTree && row.depth == 0 ? row.item.parent?.title : nil),
                     onSelect: { selectedItemID = row.id })
-        .modifier(TaskRowDrop(item: row.item, session: reorderSession, section: section))
+        .modifier(TaskRowDrop(item: row.item, session: reorderSession, section: section.id))
         .tag(row.id)
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             CompletionControl(item: row.item, appearance: .action)
@@ -446,13 +446,27 @@ struct ItemListPane: View {
             Button("缩进") { ItemActions.indent(row.item, context: context) }
                 .disabled(!ItemActions.canIndent(row.item, context: context))
             Button("取消缩进") { ItemActions.outdent(row.item, context: context) }
-            Button("上移") { ItemActions.move(row.item, up: true, context: context) }
-            Button("下移") { ItemActions.move(row.item, up: false, context: context) }
+            siblingOrderActions(for: row, in: section)
             Divider()
             Button("移到回收站", role: .destructive) {
                 ItemActions.softDelete(row.item, context: context)
             }
         }
+    }
+
+    @ViewBuilder private func siblingOrderActions(for row: FlatRow, in section: RowSection) -> some View {
+        if let index = section.rows.firstIndex(where: { $0.id == row.id }) {
+            let previous = section.rows[..<index].last { ItemActions.canReorder(row.item, relativeTo: $0.item) }
+            let next = section.rows.dropFirst(index + 1).first { ItemActions.canReorder(row.item, relativeTo: $0.item) }
+            Button("上移") { move(row.item, relativeTo: previous?.item, after: false) }.disabled(previous == nil)
+            Button("下移") { move(row.item, relativeTo: next?.item, after: true) }.disabled(next == nil)
+        }
+    }
+
+    private func move(_ item: Item, relativeTo other: Item?, after: Bool) {
+        guard let other else { return }
+        do { try ItemActions.reorder(item, relativeTo: other, after: after, context: context) }
+        catch { errorMessage = error.localizedDescription }
     }
 
     private func trashedRow(_ item: Item) -> some View {

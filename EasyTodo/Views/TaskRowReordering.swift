@@ -143,6 +143,11 @@ struct MacTaskReorderMouseArea: NSViewRepresentable {
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
         override func isAccessibilityElement() -> Bool { false }
 
+        override func resetCursorRects() {
+            super.resetCursorRects()
+            addCursorRect(NSRect(x: 0, y: 0, width: 14, height: bounds.height), cursor: .openHand)
+        }
+
         override func mouseDown(with event: NSEvent) {
             pressedAt = convert(event.locationInWindow, from: nil)
         }

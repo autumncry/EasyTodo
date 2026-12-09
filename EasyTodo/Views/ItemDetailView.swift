@@ -251,6 +251,7 @@ struct ChecklistRowView: View {
         HStack(spacing: 8) {
             CompletionControl(item: item, reorderSession: reorderSession, section: "checklist")
             TextField("检查项", text: item.editing(\.title))
+                .modifier(TaskTitleFont(for: item))
                 .textFieldStyle(.plain)
                 .strikethrough(item.isCompleted)
                 .foregroundStyle(item.isCompleted ? .secondary : .primary)

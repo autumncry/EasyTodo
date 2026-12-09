@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct ItemListPane: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.modelContext) private var context
     @Environment(\.showTaskNotice) private var showTaskNotice
     let target: NavTarget
@@ -476,7 +477,9 @@ struct ItemListPane: View {
                     Image(systemName: "trash")
                         .font(.callout)
                         .foregroundStyle(.secondary)
-                    Text(item.title).lineLimit(1)
+                    Text(item.title)
+                        .modifier(TaskTitleFont(for: item))
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                     Spacer(minLength: 4)
                 }
                 .contentShape(Rectangle())

@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct ItemRowView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let item: Item
     let depth: Int
     let hasChildren: Bool
@@ -41,9 +42,10 @@ struct ItemRowView: View {
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.title)
+                            .modifier(TaskTitleFont(for: item))
                             .strikethrough(item.isCompleted)
                             .foregroundStyle(item.isCompleted ? .secondary : .primary)
-                            .lineLimit(1)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                         if let sourcePath, !sourcePath.isEmpty {
                             Text(sourcePath)
                                 .font(.caption2)
@@ -91,6 +93,46 @@ struct ItemRowView: View {
     }
 }
 
+// Use the stored task depth even when a filtered list displays a nested task at its top level.
+private struct TaskLevelStyle {
+    let checkbox: CGFloat
+    let macTitle: CGFloat
+    let phoneTitle: CGFloat
+    let weight: Font.Weight
+
+    private static let levels: [Self] = [
+        .init(checkbox: 24, macTitle: 18, phoneTitle: 21, weight: .semibold),
+        .init(checkbox: 20, macTitle: 16, phoneTitle: 19, weight: .medium),
+        .init(checkbox: 17, macTitle: 14, phoneTitle: 17, weight: .regular),
+        .init(checkbox: 15, macTitle: 13, phoneTitle: 16, weight: .regular),
+        .init(checkbox: 13, macTitle: 12, phoneTitle: 15, weight: .regular)
+    ]
+
+    static func style(for item: Item) -> Self {
+        levels[min(max(item.listDepth, 1), levels.count) - 1]
+    }
+}
+
+struct TaskTitleFont: ViewModifier {
+    @Environment(\.legibilityWeight) private var legibilityWeight
+    @ScaledMetric private var pointSize: CGFloat
+    private let weight: Font.Weight
+
+    init(for item: Item) {
+        let style = TaskLevelStyle.style(for: item)
+        #if os(macOS)
+        _pointSize = ScaledMetric(wrappedValue: style.macTitle, relativeTo: .body)
+        #else
+        _pointSize = ScaledMetric(wrappedValue: style.phoneTitle, relativeTo: .body)
+        #endif
+        weight = style.weight
+    }
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: pointSize, weight: legibilityWeight == .bold ? .bold : weight))
+    }
+}
+
 private enum TaskRowMetrics {
     #if os(iOS)
     static let controlSize: CGFloat = 44
@@ -112,13 +154,7 @@ struct CompletionControl: View {
     var section = ""
 
     private var boxSize: CGFloat {
-        switch item.listDepth {
-        case ...1: return 24
-        case 2: return 20
-        case 3: return 17
-        case 4: return 15
-        default: return 13
-        }
+        TaskLevelStyle.style(for: item).checkbox
     }
 
     private var title: String {

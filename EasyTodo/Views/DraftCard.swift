@@ -9,16 +9,15 @@ struct Draft: Equatable {
 
     var title = ""
     var note = ""
-    var schedule = ScheduleBucket.clear
+    var schedule = TaskSchedule()
     var tags: [String] = []
-    var tagInput = ""
     var checklist: [ChecklistLine] = []
 
     init(target: NavTarget) {
         switch target {
-        case .smart(.today): schedule = .today
-        case .smart(.upcoming): schedule = .tomorrow
-        case .smart(.someday): schedule = .someday
+        case .smart(.today): schedule.day = .today
+        case .smart(.upcoming): schedule.day = .tomorrow
+        case .smart(.someday): schedule.day = .someday
         case .tag(let name): tags = [name]
         default: break
         }
@@ -26,10 +25,14 @@ struct Draft: Equatable {
 
     var trimmedTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    mutating func finishTag() {
-        let name = tagInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !name.isEmpty, !tags.contains(name) { tags.append(name) }
-        tagInput = ""
+    mutating func toggleTag(_ name: String) {
+        let key = TaskTags.key(name)
+        guard !key.isEmpty else { return }
+        if tags.contains(where: { TaskTags.key($0) == key }) {
+            tags.removeAll { TaskTags.key($0) == key }
+        } else {
+            tags.append(TaskTags.clean(name))
+        }
     }
 
     enum SaveError: LocalizedError {
@@ -69,33 +72,15 @@ struct Draft: Equatable {
 
         let hasChecklist = checklist.contains { !$0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         try ItemActions.validateAddition(.todo, under: parent, withChecklist: hasChecklist)
-        finishTag()
+        var tagCatalog = try TaskTags(context: context)
         let item = Item(title: trimmedTitle, kind: .todo, parent: parent)
         let siblings = parent?.liveChildren ?? items.filter { $0.parent == nil && !$0.isInTrash }
         item.sortIndex = (siblings.map(\.sortIndex).min() ?? 0) - 1024
         item.notes = note
         item.isFlagged = destination == .smart(.flagged)
-        switch schedule {
-        case .today, .evening:
-            item.startDate = Date()
-            item.isEvening = schedule == .evening
-        case .tomorrow:
-            item.startDate = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: Date()))
-        case .someday: item.isSomeday = true
-        case .clear: break
-        }
+        schedule.applyToNewItem(item)
         context.insert(item)
-        var createdTags: [Tag] = []
-        for name in tags {
-            if let existing = allTags.first(where: { $0.name == name }) {
-                item.tags.append(existing)
-            } else {
-                let tag = Tag(name: name)
-                context.insert(tag)
-                createdTags.append(tag)
-                item.tags.append(tag)
-            }
-        }
+        item.tags = tagCatalog.resolve(tags, context: context)
         for (index, line) in checklist.enumerated() {
             let title = line.title.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !title.isEmpty else { continue }
@@ -107,7 +92,7 @@ struct Draft: Equatable {
             try context.save()
         } catch {
             context.delete(item)
-            for tag in createdTags { context.delete(tag) }
+            for tag in tagCatalog.inserted { context.delete(tag) }
             throw error
         }
         return item
@@ -129,9 +114,8 @@ struct DraftCard: View {
     @FocusState private var phoneTitleFocused: Bool
     #endif
     @FocusState private var noteFocused: Bool
-    @FocusState private var tagFocused: Bool
     @FocusState private var focusedChecklistID: UUID?
-    @State private var showsTagInput = false
+    @State private var showsTags = false
 
     var body: some View {
         #if os(macOS)
@@ -193,53 +177,43 @@ struct DraftCard: View {
             }
 
             VStack(alignment: .leading, spacing: 9) {
-                if showsTagInput || !draft.tagInput.isEmpty {
-                    TextField("输入标签，按回车添加", text: $draft.tagInput)
-                        .textFieldStyle(.plain)
-                        .font(.callout)
-                        .focused($tagFocused)
-                        .onAppear { tagFocused = true }
-                        .onSubmit { draft.finishTag() }
-                }
                 if !draft.tags.isEmpty {
-                    ScrollView(.horizontal) {
-                        HStack(spacing: 5) {
-                            ForEach(draft.tags, id: \.self) { name in
-                                Text("#" + name)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .padding(.horizontal, 7)
-                                    .padding(.vertical, 3)
-                                    .background(.quaternary, in: Capsule())
-                            }
-                        }
-                    }
-                    .scrollIndicators(.hidden)
+                    TaskTagChips(names: draft.tags) { draft.toggleTag($0) }
                 }
 
                 HStack(spacing: 5) {
-                    Menu {
-                        ForEach(ScheduleBucket.allCases) { bucket in
-                            Button(bucket.title) { draft.schedule = bucket }
-                        }
-                    } label: {
-                        Label(draft.schedule == .clear ? "日程" : draft.schedule.title, systemImage: "calendar")
-                            .font(.callout)
+                    SchedulePickerButton(schedule: draft.schedule, onEdit: { draft.schedule.update($0) }) {
+                        Label(draft.schedule.summary, systemImage: "calendar").font(.callout)
                     }
-                    .menuStyle(.borderlessButton)
-                    .menuIndicator(.hidden)
-                    .fixedSize()
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("draftSchedule")
+                    .help("安排日程")
                     Spacer(minLength: 0)
-                    iconButton("tag", label: "添加标签") {
-                        showsTagInput = true
-                        tagFocused = true
-                    }
+                    iconButton("tag", label: "编辑标签") { showsTags = true }
+                        .accessibilityIdentifier("composeTags")
+                        .popover(isPresented: $showsTags) {
+                            TagPicker(selected: { draft.tags }, toggle: { draft.toggleTag($0) })
+                        }
                     iconButton("checklist", label: allowsChecklist ? "添加检查项" : "最多 5 层，无法添加检查项", action: addChecklistLine)
                         .disabled(!allowsChecklist)
                     iconButton("text.alignleft", label: "编辑备注") { noteFocused = true }
+                    SchedulePickerButton(schedule: draft.schedule, mode: .deadline, onEdit: { draft.schedule.update($0) }) {
+                        Image(systemName: "flag.checkered")
+                            .frame(minWidth: 24, minHeight: 24)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("截止日期").help("截止日期")
+                    .accessibilityIdentifier("draftDeadline")
+
                 }
                 .foregroundStyle(.secondary)
 
+                if let deadline = draft.schedule.deadline {
+                    SchedulePickerButton(schedule: draft.schedule, mode: .deadline, onEdit: { draft.schedule.update($0) }) {
+                        Label("截止日期 " + TaskSchedule.dateLabel(deadline), systemImage: "flag.checkered")
+                            .font(.callout)
+                    }.buttonStyle(.plain)
+                }
                 #if os(macOS)
                 HStack(spacing: 10) {
                     Spacer()
@@ -264,7 +238,7 @@ struct DraftCard: View {
         .task {
             // The sheet gets its own focus scope after its presentation transition.
             do { try await Task.sleep(for: .milliseconds(450)) } catch { return }
-            if !noteFocused && !tagFocused && focusedChecklistID == nil {
+            if !noteFocused && !showsTags && focusedChecklistID == nil {
                 phoneTitleFocused = true
             }
         }

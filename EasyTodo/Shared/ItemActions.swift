@@ -147,24 +147,28 @@ enum ItemActions {
         try? context.save()
     }
 
-    /// 今天 / 今晚 / 明天 / 清除
-    static func schedule(_ item: Item, bucket: ScheduleBucket, context: ModelContext) {
-        let cal = Calendar.current
-        switch bucket {
-        case .today:
-            item.startDate = Date(); item.isEvening = false; item.isSomeday = false
-        case .evening:
-            item.startDate = Date(); item.isEvening = true; item.isSomeday = false
-        case .tomorrow:
-            item.startDate = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: Date()))
-            item.isEvening = false; item.isSomeday = false
-        case .someday:
-            item.startDate = nil; item.isEvening = false; item.isSomeday = true
-        case .clear:
-            item.startDate = nil; item.isEvening = false; item.isSomeday = false
+    static func updateSchedule(_ item: Item, edit: ScheduleEdit, context: ModelContext,
+                               now: Date = .now, calendar: Calendar = .current) throws {
+        guard !item.isInTrash else { return }
+        if context.hasChanges { try context.save() }
+        var schedule = TaskSchedule(item, now: now, calendar: calendar)
+        let previousDay = schedule.day
+        schedule.update(edit, now: now, calendar: calendar)
+        switch edit {
+        case .day: schedule.applyDay(to: item, now: now, calendar: calendar)
+        case .reminder:
+            if schedule.day == previousDay { item.reminder = schedule.reminder }
+            else { schedule.applyDay(to: item, now: now, calendar: calendar) }
+        case .deadline: item.deadline = schedule.deadline
         }
         item.touch()
-        try? context.save()
+        do { try context.save() }
+        catch { context.rollback(); throw error }
+    }
+
+    static func schedule(_ item: Item, bucket: ScheduleBucket, context: ModelContext) {
+        do { try updateSchedule(item, edit: .day(bucket), context: context) }
+        catch { NSLog("EasyTodo: could not save schedule: %@", error.localizedDescription) }
     }
 
     static func softDelete(_ item: Item, context: ModelContext) {
@@ -313,20 +317,6 @@ enum ItemActions {
         try? context.save()
     }
 
-    static func addTag(named name: String, to item: Item, allTags: [Tag], context: ModelContext) {
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return }
-        if let existing = allTags.first(where: { $0.name == trimmed }) {
-            if !item.tags.contains(where: { $0.id == existing.id }) { item.tags.append(existing) }
-        } else {
-            let tag = Tag(name: trimmed)
-            context.insert(tag)
-            item.tags.append(tag)
-        }
-        item.touch()
-        try? context.save()
-    }
-
     @discardableResult
     static func addChecklistItem(to item: Item, title: String, context: ModelContext) -> Bool {
         guard canAdd(.checklist, under: item) else { return false }
@@ -346,20 +336,6 @@ enum ItemActions {
         } catch {
             context.rollback()
             return false
-        }
-    }
-}
-
-enum ScheduleBucket: String, CaseIterable, Identifiable {
-    case today, evening, tomorrow, someday, clear
-    var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .today: return "今天"
-        case .evening: return "今晚"
-        case .tomorrow: return "明天"
-        case .someday: return "某天"
-        case .clear: return "清除日程"
         }
     }
 }

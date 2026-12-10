@@ -43,9 +43,9 @@ struct TaskTitleFont: ViewModifier {
     init(depth: Int) {
         let root = depth <= 1
         #if os(macOS)
-        let size: CGFloat = root ? 18 : 15
+        let size: CGFloat = root ? 16 : 15
         #else
-        let size: CGFloat = root ? 21 : 17
+        let size: CGFloat = root ? 19 : 17
         #endif
         _pointSize = ScaledMetric(wrappedValue: size, relativeTo: .body)
         weight = root ? .semibold : .regular

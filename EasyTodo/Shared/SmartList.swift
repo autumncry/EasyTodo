@@ -107,8 +107,8 @@ extension Item {
     var isUpcoming: Bool {
         guard isVisibleInActiveLists, !isSomeday, !isEvening else { return false }
         let cal = Calendar.current
-        if let s = startDate, s > cal.startOfDay(for: Date()) { return true }
-        return false
+        guard let startDate else { return false }
+        return cal.compare(startDate, to: Date(), toGranularity: .day) == .orderedDescending
     }
     var isAnytime: Bool {
         guard isVisibleInActiveLists, !isSomeday, !isEvening, !isToday else { return false }

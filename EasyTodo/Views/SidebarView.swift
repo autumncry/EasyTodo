@@ -9,7 +9,7 @@ struct SidebarView: View {
     @EnvironmentObject private var sync: LANSyncEngine
     @Environment(\.modelContext) private var context
     @State private var collapsedAreas = Set<UUID>()
-    @State private var creation: SidebarCreation?
+    @State private var listEditor: SidebarListRequest?
     @State private var errorMessage: String?
     #if os(macOS)
     @State private var draggedID: UUID?
@@ -47,8 +47,8 @@ struct SidebarView: View {
 
             if !tags.isEmpty {
                 Section("标签") {
-                    ForEach(tags, id: \.id) { tag in
-                        entry(.tag(tag.name)) { Label(tag.name, systemImage: "number") }
+                    ForEach(TaskTags.unique(tags.map(\.name)), id: \.self) { name in
+                        entry(.tag(name)) { Label(name, systemImage: "number") }
                     }
                 }
             }
@@ -67,8 +67,8 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
-        .sheet(item: $creation) { request in
-            SidebarCreationForm(request: request, items: items, target: $target)
+        .sheet(item: $listEditor) { request in
+            SidebarListForm(request: request, items: items) { target = .node($0.id) }
         }
         .onChange(of: selectedPath) {
             if let area = selectedPath.last { collapsedAreas.remove(area) }
@@ -228,6 +228,8 @@ struct SidebarView: View {
     }
 
     @ViewBuilder private func nodeActions(_ item: Item) -> some View {
+        Button("重命名" + item.kind.title + "…") { listEditor = SidebarListRequest(renaming: item) }
+        Divider()
         Button(item.isSidebarPinned ? "取消置顶" : "在同级置顶") {
             do { try organization.togglePin(item, context: context) }
             catch { errorMessage = error.localizedDescription }
@@ -238,7 +240,7 @@ struct SidebarView: View {
         Button("下移") { if let down { _ = move(item, to: down) } }.disabled(down == nil)
         Divider()
         if item.kind == .area {
-            Button("在此区域新建项目…") { creation = SidebarCreation(kind: .project, areaID: item.id) }
+            Button("在此区域新建项目…") { listEditor = SidebarListRequest(kind: .project, areaID: item.id) }
         } else {
             Menu("移到") {
                 Button("顶层（独立项目）") { _ = move(item, to: .endOf(nil)) }
@@ -263,36 +265,60 @@ struct SidebarView: View {
     }
 }
 
-private struct SidebarCreation: Identifiable {
+struct SidebarListRequest: Identifiable {
     let id = UUID()
     let kind: ItemKind
-    var areaID: UUID?
+    let areaID: UUID?
+    let renameID: UUID?
+    let initialName: String
+
+    init(kind: ItemKind, areaID: UUID? = nil) {
+        self.kind = kind
+        self.areaID = areaID
+        renameID = nil
+        initialName = ""
+    }
+
+    init(renaming item: Item) {
+        kind = item.kind
+        areaID = nil
+        renameID = item.id
+        initialName = item.title
+    }
 }
 
-private struct SidebarCreationForm: View {
-    let request: SidebarCreation
+struct SidebarListForm: View {
+    let request: SidebarListRequest
     let items: [Item]
-    @Binding var target: NavTarget?
+    let onCreate: (Item) -> Void
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
+    @State private var name: String
     @State private var errorMessage: String?
     @FocusState private var nameFocused: Bool
+
+    init(request: SidebarListRequest, items: [Item], onCreate: @escaping (Item) -> Void = { _ in }) {
+        self.request = request
+        self.items = items
+        self.onCreate = onCreate
+        _name = State(initialValue: request.initialName)
+    }
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("新建" + request.kind.title).font(.headline)
+            Text((request.renameID == nil ? "新建" : "重命名") + request.kind.title).font(.headline)
             if let id = request.areaID, let area = items.first(where: { $0.id == id }) {
                 Label(area.title, systemImage: "square.stack.3d.up").font(.callout).foregroundStyle(.secondary)
             }
             TextField(request.kind.title + "名称", text: $name).focused($nameFocused).onSubmit(save)
+                .accessibilityIdentifier("sidebarListName")
             if let errorMessage { Text(errorMessage).font(.caption).foregroundStyle(.red) }
             HStack {
                 Spacer()
                 Button("取消") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("创建", action: save).keyboardShortcut(.defaultAction).disabled(trimmedName.isEmpty)
+                Button(request.renameID == nil ? "创建" : "保存", action: save).keyboardShortcut(.defaultAction).disabled(trimmedName.isEmpty)
             }
         }
         .padding(22)
@@ -306,6 +332,18 @@ private struct SidebarCreationForm: View {
 
     private func save() {
         guard !trimmedName.isEmpty else { return }
+        if let id = request.renameID {
+            do {
+                guard let item = items.first(where: { $0.id == id }) else {
+                    throw SidebarOrganization.RenameError.unavailable
+                }
+                try SidebarOrganization.rename(item, to: trimmedName, context: context)
+                dismiss()
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            return
+        }
         let area = request.areaID.flatMap { id in items.first { $0.id == id && $0.isVisibleInActiveLists && $0.kind == .area } }
         guard request.areaID == nil || area != nil else {
             errorMessage = "此区域已不可用。"
@@ -321,7 +359,7 @@ private struct SidebarCreationForm: View {
             errorMessage = error.localizedDescription
             return
         }
-        target = .node(item.id)
+        onCreate(item)
         dismiss()
     }
 }
@@ -333,7 +371,7 @@ struct SidebarFooter: View {
     @Binding var showSidebar: Bool
     @Binding var showDetail: Bool
     var items: [Item] = []
-    @State private var creation: SidebarCreation?
+    @State private var listEditor: SidebarListRequest?
 
     private var selectedArea: Item? {
         guard case .node(let id) = target else { return nil }
@@ -347,13 +385,13 @@ struct SidebarFooter: View {
                 Menu {
                     if let area = selectedArea {
                         Button("在「" + area.title + "」中新建项目…") {
-                            creation = SidebarCreation(kind: .project, areaID: area.id)
+                            listEditor = SidebarListRequest(kind: .project, areaID: area.id)
                         }
                     }
                     Button(selectedArea == nil ? "新建项目…" : "新建独立项目…") {
-                        creation = SidebarCreation(kind: .project)
+                        listEditor = SidebarListRequest(kind: .project)
                     }
-                    Button("新建区域…") { creation = SidebarCreation(kind: .area) }
+                    Button("新建区域…") { listEditor = SidebarListRequest(kind: .area) }
                 } label: {
                     Label("新建列表", systemImage: "plus")
                 }
@@ -382,8 +420,8 @@ struct SidebarFooter: View {
             .padding(.horizontal, 19)
             .frame(height: 46)
         }
-        .sheet(item: $creation) { request in
-            SidebarCreationForm(request: request, items: items, target: $target)
+        .sheet(item: $listEditor) { request in
+            SidebarListForm(request: request, items: items) { target = .node($0.id) }
         }
     }
 }

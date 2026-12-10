@@ -13,7 +13,7 @@ struct ItemDetailView: View {
     @FocusState private var newChecklistFocused: Bool
     @StateObject private var checklistReorder = TaskReorderSession()
     @State private var newChecklist = ""
-    @State private var newTagName = ""
+    @State private var showsTags = false
     @State private var trashRemoval: TrashRemoval?
     @State private var moveError: String?
 
@@ -45,10 +45,9 @@ struct ItemDetailView: View {
                     checklistBlock.disabled(item.isInTrash)
 
                     if !item.tags.isEmpty {
-                        FlowTags(tags: item.tags) { tag in
-                            item.tags.removeAll { $0.id == tag.id }
-                            item.touch()
-                            try? context.save()
+                        TaskTagChips(names: item.tags.map(\.name)) { name in
+                            do { try TaskTags.toggle(name, on: item, context: context) }
+                            catch { showTaskNotice("标签未保存：" + error.localizedDescription) }
                         }
                         .disabled(item.isInTrash)
                     }
@@ -192,50 +191,40 @@ struct ItemDetailView: View {
     }
 
     private var scheduleLine: some View {
-        HStack(spacing: 12) {
-            if let label = RowFormatting.dateLabel(for: item) {
-                Label(label, systemImage: "calendar")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 8) {
+            let schedule = TaskSchedule(item)
+            if schedule.day != .clear || schedule.reminder != nil {
+                SchedulePickerButton(schedule: schedule, onEdit: editSchedule) {
+                    Label(schedule.summary, systemImage: "calendar")
+                }
             }
-            if item.isFlagged {
-                Label("已加旗帜", systemImage: "flag.fill")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-            }
-            Button("清除日程") { ItemActions.schedule(item, bucket: .clear, context: context) }
-                .buttonStyle(.plain)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .opacity(item.startDate == nil ? 0 : 1)
+            SchedulePickerButton(schedule: schedule, mode: .deadline, onEdit: editSchedule) {
+                Label(schedule.deadline.map { "截止日期 " + TaskSchedule.dateLabel($0) } ?? "设置截止日期",
+                      systemImage: "flag.checkered")
+            }.accessibilityIdentifier("itemDeadline")
+            if item.isFlagged { Label("已加旗帜", systemImage: "flag.fill").foregroundStyle(.orange) }
         }
+        .buttonStyle(.plain)
+        .font(.callout)
+        .foregroundStyle(.secondary)
+    }
+
+    private func editSchedule(_ edit: ScheduleEdit) throws {
+        try ItemActions.updateSchedule(item, edit: edit, context: context)
     }
 
     private var bottomBar: some View {
         HStack(spacing: 22) {
-            Menu {
-                ForEach(ScheduleBucket.allCases) { bucket in
-                    Button(bucket.title) { ItemActions.schedule(item, bucket: bucket, context: context) }
-                }
-            } label: {
+            SchedulePickerButton(schedule: TaskSchedule(item), onEdit: editSchedule) {
                 Image(systemName: "calendar")
             }
+            .accessibilityLabel("安排日程").help("安排日程")
+            .accessibilityIdentifier("itemSchedule")
 
-            Menu {
-                ForEach(allTags, id: \.id) { tag in
-                    Button("#" + tag.name) {
-                        ItemActions.addTag(named: tag.name, to: item, allTags: allTags, context: context)
-                    }
-                }
-                Divider()
-                TextField("新标签", text: $newTagName)
-                Button("添加") {
-                    ItemActions.addTag(named: newTagName, to: item, allTags: allTags, context: context)
-                    newTagName = ""
-                }
-            } label: {
-                Image(systemName: "tag")
-            }
+            Button { showsTags = true } label: { Image(systemName: "tag") }
+                .accessibilityLabel("编辑标签")
+                .accessibilityIdentifier("detailTags")
+                .popover(isPresented: $showsTags) { ItemTagPicker(item: item) }
 
             Button { ItemActions.toggleFlag(item, context: context) } label: {
                 Image(systemName: item.isFlagged ? "flag.fill" : "flag")
@@ -294,27 +283,6 @@ struct ChecklistRowView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("移除检查项")
-        }
-    }
-}
-
-struct FlowTags: View {
-    let tags: [Tag]
-    var onRemove: (Tag) -> Void
-
-    var body: some View {
-        HStack(spacing: 6) {
-            ForEach(tags) { tag in
-                HStack(spacing: 3) {
-                    Text("#" + tag.name)
-                    Button { onRemove(tag) } label: { Image(systemName: "xmark").font(.system(size: 8)) }
-                        .buttonStyle(.plain)
-                }
-                .font(.caption)
-                .padding(.horizontal, 7)
-                .padding(.vertical, 2)
-                .background(Color.secondary.opacity(0.12), in: Capsule())
-            }
         }
     }
 }

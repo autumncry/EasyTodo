@@ -129,9 +129,10 @@ struct RootView: View {
         .task { bootstrap() }
     }
 
-    private func itemList(_ destination: NavTarget, selection: Binding<UUID?>) -> some View {
+    private func itemList(_ destination: NavTarget, selection: Binding<UUID?>,
+                          activateRow: ((UUID) -> Void)? = nil) -> some View {
         ItemListPane(target: destination, items: allItems, allTags: allTags,
-                     selectedItemID: selection, collapsed: $collapsed)
+                     selectedItemID: selection, collapsed: $collapsed, activateRow: activateRow)
     }
 
     private func details(_ item: Item, onClose: @escaping () -> Void) -> some View {
@@ -192,7 +193,11 @@ struct RootView: View {
             itemList(target ?? .smart(.today), selection: Binding(get: { selectedItemID }, set: { id in
                 selectedItemID = id
                 if id != nil { showDetail = true }
-            }))
+            }), activateRow: { id in
+                let wasOpen = selectedItemID == id && showDetail
+                selectedItemID = id
+                showDetail = !wasOpen
+            })
                 .padding(.top, Self.windowDragHeight)
                 .frame(minWidth: 285, maxWidth: .infinity)
                 .overlay(alignment: .trailing) {

@@ -78,6 +78,8 @@ enum SnapshotCodec {
         let receipts = try context.fetch(FetchDescriptor<PurgedItem>())
         let forbidden = Set(receipts.map(\.id))
         var snapshot = make(from: items.filter { !forbidden.contains($0.id) })
+        let reusable = try context.fetch(FetchDescriptor<Tag>(predicate: #Predicate { $0.sharesWhenUnused }))
+        snapshot.tags = TaskTags.unique(snapshot.tags + reusable.map(\.name)).sorted()
         snapshot.hierarchyLimit = ItemActions.maximumListDepth
         for receipt in receipts {
             // Older builds decode this as a scrubbed entry in their trash.
@@ -95,7 +97,7 @@ enum SnapshotCodec {
 
     static func make(from items: [Item]) -> SyncSnapshot {
         let mapped = items.map(record)
-        let tags = Set(items.flatMap { $0.tags.map(\.name) })
+        let tags = TaskTags.unique(items.flatMap { $0.tags.map(\.name) })
         return SyncSnapshot(deviceName: SnapshotCodec.deviceName,
                             sentAt: Date(),
                             tags: Array(tags).sorted(),
@@ -120,7 +122,7 @@ enum SnapshotCodec {
                  isDeleted: item.isInTrash,
                  deletedAt: item.deletedAt,
                  parentID: item.parent?.id,
-                 tagNames: item.tags.map(\.name).sorted(),
+                 tagNames: TaskTags.unique(item.tags.map(\.name)).sorted(),
                  isEvening: item.isEvening,
                  preciseModifiedAt: item.modifiedAt.timeIntervalSinceReferenceDate,
                  preciseDeletedAt: item.deletedAt?.timeIntervalSinceReferenceDate,
@@ -175,8 +177,15 @@ enum SnapshotMerger {
         for item in existing { byID[item.id] = item }
         let original = byID.mapValues { ParentLink(parent: $0.parent?.id, kind: $0.kind) }
 
-        var tagByName: [String: Tag] = [:]
-        for tag in try context.fetch(FetchDescriptor<Tag>()) { tagByName[tag.name] = tag }
+        var catalog = try TaskTags(context: context)
+        let assignedNames = Set(incoming.items.flatMap(\.tagNames).map(TaskTags.key))
+        // Only names explicitly advertised without an item are standalone labels.
+        let standalone = incoming.tags.filter { !assignedNames.contains(TaskTags.key($0)) }
+        var catalogChanged = false
+        for tag in catalog.resolve(standalone, context: context) where !tag.sharesWhenUnused {
+            tag.sharesWhenUnused = true
+            catalogChanged = true
+        }
 
         var changed = purges.changes
         var pendingParents: [(Item, UUID)] = []
@@ -229,13 +238,7 @@ enum SnapshotMerger {
             item.modifiedAt = remote.revision
             if let pid = remote.parentID { pendingParents.append((item, pid)) }
             else { item.parent = nil }
-            item.tags = remote.tagNames.map { name in
-                if let existingTag = tagByName[name] { return existingTag }
-                let tag = Tag(name: name)
-                context.insert(tag)
-                tagByName[name] = tag
-                return tag
-            }
+            item.tags = catalog.resolve(remote.tagNames, context: context)
             changed += 1
         }
 
@@ -250,9 +253,9 @@ enum SnapshotMerger {
                 let migrated = try PurgeLedger.apply(requests: [:], incoming: [], context: context)
                 changed += migrated.changes
             }
-            try context.save()
         }
-        return changed
+        if changed > 0 || catalogChanged { try context.save() }
+        return changed > 0 ? changed : (catalogChanged ? 1 : 0)
     }
 
     private struct ParentLink: Equatable {
@@ -374,6 +377,10 @@ enum SnapshotMerger {
             // An old client cannot order another edit within the same rounded second.
             return candidate.preciseModifiedAt != nil
         }
+        if candidate == other { return false }
+        var candidate = candidate, other = other
+        candidate.tagNames = TaskTags.unique(candidate.tagNames).map(TaskTags.key).sorted()
+        other.tagNames = TaskTags.unique(other.tagNames).map(TaskTags.key).sorted()
         if candidate == other { return false }
 
         // Equal-time content conflicts must pick the same winner in both directions.

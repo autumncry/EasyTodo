@@ -9,8 +9,10 @@ cd "$project_dir"
 sources=(
     EasyTodo/Models/Models.swift
     EasyTodo/Models/SeedLoader.swift
+    EasyTodo/Shared/TaskTags.swift
     EasyTodo/Shared/SmartList.swift
     EasyTodo/Shared/ItemActions.swift
+    EasyTodo/Shared/TaskSchedule.swift
     EasyTodo/Shared/ItemOrdering.swift
     EasyTodo/Shared/SidebarOrganization.swift
     EasyTodo/Sync/SyncSnapshot.swift
@@ -18,7 +20,7 @@ sources=(
 
 # Bundle the real seed and isolate UserDefaults from the installed app and other test runs.
 mkdir -p "$scratch/preferences"
-for suite in CompletionRegression SyncRegression SeedRegression SidebarOrganizationChecks ArchiveListChecks HierarchyChecks OrderingChecks; do
+for suite in ScheduleChecks CompletionRegression SyncRegression SeedRegression SidebarOrganizationChecks ArchiveListChecks HierarchyChecks OrderingChecks TagChecks; do
     contents="$scratch/$suite.app/Contents"
     mkdir -p "$contents/MacOS" "$contents/Resources"
     cp EasyTodo/Resources/seed.json "$contents/Resources/"
@@ -27,7 +29,7 @@ for suite in CompletionRegression SyncRegression SeedRegression SidebarOrganizat
     plutil -insert CFBundleIdentifier -string "local.easytodo.tests.$suite" "$contents/Info.plist"
     plutil -insert CFBundlePackageType -string APPL "$contents/Info.plist"
     suite_sources=("${sources[@]}")
-    if [[ "$suite" == HierarchyChecks ]]; then suite_sources+=(EasyTodo/Views/TaskHierarchyAppearance.swift EasyTodo/Views/DraftCard.swift); fi
+    if [[ "$suite" == HierarchyChecks || "$suite" == ScheduleChecks ]]; then suite_sources+=(EasyTodo/Views/SchedulePicker.swift EasyTodo/Views/TaskHierarchyAppearance.swift EasyTodo/Views/TagPicker.swift EasyTodo/Views/DraftCard.swift); fi
     xcrun --sdk macosx swiftc -parse-as-library "${suite_sources[@]}" "Tests/$suite.swift" -o "$contents/MacOS/$suite"
     CFFIXED_USER_HOME="$scratch/preferences" "$contents/MacOS/$suite"
 done

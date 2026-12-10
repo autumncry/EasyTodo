@@ -15,19 +15,6 @@ struct ItemRowView: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            if hasChildren {
-                Button(action: onToggleCollapse) {
-                    Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: TaskRowMetrics.controlSize, height: TaskRowMetrics.controlSize)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(isCollapsed ? "展开子项" : "收起子项")
-            } else {
-                Color.clear.frame(width: TaskRowMetrics.controlSize, height: 1)
-            }
 
             CompletionControl(item: item, reorderSession: reorderSession, section: section)
 
@@ -61,8 +48,8 @@ struct ItemRowView: View {
                             .foregroundStyle(.tertiary)
                     }
 
-                    ForEach(item.tags) { tag in
-                        Text(tag.name)
+                    ForEach(TaskTags.unique(item.tags.map(\.name)), id: \.self) { name in
+                        Text(name)
                             .font(.system(size: 10))
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
@@ -86,11 +73,80 @@ struct ItemRowView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("taskRow." + item.id.uuidString)
+            #if os(macOS)
+            .overlay {
+                MacTaskTitleMouseArea(
+                    activate: { onSelect?() },
+                    doubleClick: { if hasChildren { onToggleCollapse() } else { onSelect?() } }
+                )
+                .accessibilityHidden(true)
+            }
+            .accessibilityActions {
+                if hasChildren { Button(isCollapsed ? "展开子项" : "收起子项", action: onToggleCollapse) }
+            }
+            #endif
+            #if os(iOS)
+            if hasChildren {
+                Button(action: onToggleCollapse) {
+                    Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: TaskRowMetrics.controlSize, height: TaskRowMetrics.controlSize)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(isCollapsed ? "展开子项" : "收起子项")
+            }
+            #endif
         }
         .padding(.leading, TaskHierarchyAppearance.indent(for: depth))
         .padding(.vertical, 1)
     }
 }
+
+#if os(macOS)
+/// Keep the click recognizers on the title and trailing row content only. The
+/// completion control and reorder grip own their own mouse sequences.
+private struct MacTaskTitleMouseArea: NSViewRepresentable {
+    let activate: () -> Void
+    let doubleClick: () -> Void
+
+    func makeNSView(context: Context) -> MouseArea { MouseArea() }
+    func updateNSView(_ view: MouseArea, context: Context) {
+        view.activate = activate
+        view.doubleClick = doubleClick
+    }
+
+    final class MouseArea: NSView, NSGestureRecognizerDelegate {
+        var activate: (() -> Void)?
+        var doubleClick: (() -> Void)?
+
+        init() {
+            super.init(frame: .zero)
+            let single = NSClickGestureRecognizer(target: self, action: #selector(singleClick))
+            let double = NSClickGestureRecognizer(target: self, action: #selector(doubleClicked))
+            double.numberOfClicksRequired = 2
+            single.buttonMask = 1
+            double.buttonMask = 1
+            single.delegate = self
+            addGestureRecognizer(single)
+            addGestureRecognizer(double)
+        }
+        required init?(coder: NSCoder) { nil }
+
+        func gestureRecognizer(_ gestureRecognizer: NSGestureRecognizer,
+                               shouldRequireFailureOf other: NSGestureRecognizer) -> Bool {
+            other.view === self && (other as? NSClickGestureRecognizer)?.numberOfClicksRequired == 2
+        }
+
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+        override func isAccessibilityElement() -> Bool { false }
+        @objc private func singleClick() { activate?() }
+        @objc private func doubleClicked() { doubleClick?() }
+    }
+}
+#endif
 
 private enum TaskRowMetrics {
     #if os(iOS)
@@ -205,17 +261,11 @@ struct CompletionControl: View {
 
 enum RowFormatting {
     static func dateLabel(for item: Item) -> String? {
-        if item.isSomeday { return "某天" }
-        let cal = Calendar.current
-        if let d = item.startDate {
-            if cal.isDateInToday(d) { return item.isEvening ? "今晚" : "今天" }
-            if cal.isDateInTomorrow(d) { return "明天" }
-            return d.formatted(.dateTime.month().day())
+        if item.isSomeday || item.startDate != nil {
+            return TaskSchedule(item).summary
         }
-        if let d = item.deadline {
-            if cal.isDateInToday(d) { return "今天" }
-            if cal.isDateInTomorrow(d) { return "明天" }
-            return d.formatted(.dateTime.month().day()) + " 截止"
+        if let deadline = item.deadline {
+            return TaskSchedule.dateLabel(deadline) + " 截止"
         }
         return nil
     }

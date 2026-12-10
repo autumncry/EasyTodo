@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct ItemListPane: View {
+    @State private var renameRequest: SidebarListRequest?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.modelContext) private var context
     @Environment(\.showTaskNotice) private var showTaskNotice
@@ -10,6 +11,7 @@ struct ItemListPane: View {
     let allTags: [Tag]
     @Binding var selectedItemID: UUID?
     @Binding var collapsed: Set<UUID>
+    var activateRow: ((UUID) -> Void)?
 
     @StateObject private var reorderSession = TaskReorderSession()
     @State private var expandedResults: Set<UUID> = []
@@ -17,6 +19,7 @@ struct ItemListPane: View {
     @State private var drafts: [ComposerLocation: Draft] = [:]
     @State private var activeLocations: [NavTarget: ComposerLocation] = [:]
     @FocusState private var draftTitleFocused: Bool
+    @State private var tagPickerItem: Item?
     @State private var searchText: String = ""
     @State private var isSearching = false
     @FocusState private var searchFocused: Bool
@@ -59,7 +62,7 @@ struct ItemListPane: View {
                                rows: matched.sorted(by: ItemOrdering.precedes)
                                    .map { FlatRow(id: $0.id, item: $0, depth: 0, hasChildren: false) })]
         case .tag(let name):
-            let matched = items.filter { $0.isVisibleInActiveLists && $0.tags.contains(where: { $0.name == name }) }
+            let matched = items.filter { $0.isVisibleInActiveLists && $0.tags.contains(where: { TaskTags.key($0.name) == TaskTags.key(name) }) }
             return [RowSection(id: "tag", title: nil,
                                rows: matched.sorted(by: ItemOrdering.precedes)
                                    .map { FlatRow(id: $0.id, item: $0, depth: 0, hasChildren: false) })]
@@ -88,6 +91,7 @@ struct ItemListPane: View {
     @State private var scrollRequest = 0
     @State private var errorMessage: String?
     @State private var trashRemoval: TrashRemoval?
+    @State private var scheduledRow: Item?
     @State private var appliedLaunchPreset = false
 
     var body: some View {
@@ -136,6 +140,7 @@ struct ItemListPane: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu { moreActions } label: { Label("更多操作", systemImage: "ellipsis") }
+                    .popover(item: $tagPickerItem) { ItemTagPicker(item: $0) }
             }
             if target != .trash {
                 ToolbarItem(placement: .topBarTrailing) { archiveButton }
@@ -166,6 +171,11 @@ struct ItemListPane: View {
             }
         }
         #endif
+        .popover(item: $scheduledRow) { item in
+            SchedulePickerPanel(schedule: TaskSchedule(item), onEdit: { edit in
+                try ItemActions.updateSchedule(item, edit: edit, context: context)
+            }, close: { scheduledRow = nil })
+        }
         .alert("无法保存更改", isPresented: errorShown(inSheet: false)) { Button("好") {} } message: {
             Text(errorMessage ?? "")
         }
@@ -182,6 +192,9 @@ struct ItemListPane: View {
             guard !appliedLaunchPreset else { return }
             appliedLaunchPreset = true
             if UserDefaults.standard.bool(forKey: "presetNew") { startDraft() }
+        }
+        .sheet(item: $renameRequest) { request in
+            SidebarListForm(request: request, items: items)
         }
         .onChange(of: target) {
             searchText = ""
@@ -234,13 +247,11 @@ struct ItemListPane: View {
                     barButton("plus", label: "新建待办", width: slotWidth, action: startDraft)
                             .accessibilityIdentifier("newTodo")
                         .disabled(!canCreate)
-                    Menu {
-                        ForEach(ScheduleBucket.allCases) { bucket in
-                            Button(bucket.title) {
-                                if let selectedItem { ItemActions.schedule(selectedItem, bucket: bucket, context: context) }
-                            }
-                        }
-                    } label: { barIcon("calendar", width: slotWidth) }
+                    SchedulePickerButton(schedule: selectedItem.map { TaskSchedule($0) } ?? TaskSchedule(), onEdit: { edit in
+                        if let selectedItem { try ItemActions.updateSchedule(selectedItem, edit: edit, context: context) }
+                    }) { barIcon("calendar", width: slotWidth) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("listSchedule")
                     .disabled(selectedItem?.isInTrash != false)
                     .accessibilityLabel("安排日程")
                     .help("安排日程")
@@ -249,6 +260,7 @@ struct ItemListPane: View {
                         .accessibilityLabel("移动待办")
                         .help("移动待办")
                     Menu { moreActions } label: { barIcon("ellipsis", width: slotWidth) }
+                        .popover(item: $tagPickerItem) { ItemTagPicker(item: $0) }
                         .accessibilityLabel("更多操作")
                         .help("更多操作")
                     barButton("magnifyingglass", label: "查找", width: slotWidth, action: startSearch)
@@ -287,6 +299,9 @@ struct ItemListPane: View {
     }
 
     @ViewBuilder private var moreActions: some View {
+        if let node, node.kind == .project || node.kind == .area {
+            Button("重命名" + node.kind.title + "…") { renameRequest = SidebarListRequest(renaming: node) }
+        }
         if target == .trash {
             Button("清空回收站…", role: .destructive) { trashRemoval = .all }
                 .disabled(!items.contains(where: \.isInTrash))
@@ -315,13 +330,7 @@ struct ItemListPane: View {
             } else {
                 childDraftAction(for: item)
                 Menu("移动到") { moveActions }
-                Menu("标签") {
-                    ForEach(allTags) { tag in
-                        Button(tag.name) {
-                            ItemActions.addTag(named: tag.name, to: item, allTags: allTags, context: context)
-                        }
-                    }
-                }.disabled(allTags.isEmpty)
+                Button("编辑标签…") { tagPickerItem = item }
                 Button("复制标题") {
                     #if os(macOS)
                     NSPasteboard.general.clearContents()
@@ -338,8 +347,25 @@ struct ItemListPane: View {
         }
     }
 
+    private var listSelection: Binding<UUID?> {
+        #if os(macOS)
+        // Pointer activation waits for the system's single/double-click decision.
+        // A native table selection on mouse-down must not open an inspector early.
+        return Binding(get: { selectedItemID }, set: { next in
+            if NSApp.currentEvent?.type == .keyDown { selectedItemID = next }
+        })
+        #else
+        return $selectedItemID
+        #endif
+    }
+
+    private func activate(_ item: Item) {
+        if let activateRow { activateRow(item.id) }
+        else { selectedItemID = item.id }
+    }
+
     private var list: some View {
-        List(selection: $selectedItemID) {
+        List(selection: listSelection) {
             #if os(macOS)
             if let active = activeLocations[target], drafts[active] != nil {
                 draftCard(for: active)
@@ -412,7 +438,7 @@ struct ItemListPane: View {
                     onToggleCollapse: { toggleCollapse(row.id) },
                     reorderSession: reorderSession, section: section.id,
                     sourcePath: row.sourcePath ?? (usesFilteredTree && row.depth == 0 ? row.item.parent?.title : nil),
-                    onSelect: { selectedItemID = row.id })
+                    onSelect: { activate(row.item) })
         .listRowSeparator(TaskHierarchyAppearance.markerDepth(for: row.item) > 1 ? .visible : .automatic, edges: .bottom)
         .modifier(TaskRowDrop(item: row.item, session: reorderSession, section: section.id))
         .tag(row.id)
@@ -435,16 +461,11 @@ struct ItemListPane: View {
         .contextMenu {
             childDraftAction(for: row.item)
             CompletionControl(item: row.item, appearance: .action)
+            Button("编辑标签…") { tagPickerItem = row.item }
             Button(row.item.isFlagged ? "取消旗帜" : "加旗帜") {
                 ItemActions.toggleFlag(row.item, context: context)
             }
-            Menu("日程") {
-                ForEach(ScheduleBucket.allCases) { bucket in
-                    Button(bucket.title) {
-                        ItemActions.schedule(row.item, bucket: bucket, context: context)
-                    }
-                }
-            }
+            Button("安排日程…") { scheduledRow = row.item }
             Divider()
             Button("缩进") { ItemActions.indent(row.item, context: context) }
                 .disabled(!ItemActions.canIndent(row.item, context: context))
@@ -474,7 +495,7 @@ struct ItemListPane: View {
 
     private func trashedRow(_ item: Item) -> some View {
         HStack(spacing: 9) {
-            Button { selectedItemID = item.id } label: {
+            Button { activate(item) } label: {
                 HStack(spacing: 9) {
                     Image(systemName: "trash")
                         .font(.callout)
@@ -535,10 +556,19 @@ struct ItemListPane: View {
             case .trash:
                 Image(systemName: "trash").foregroundStyle(.secondary)
             }
-            Text(title)
-                .fontWeight(.bold)
-                .lineLimit(1)
-                .truncationMode(.tail)
+            Group {
+                if let node, node.kind == .area || node.kind == .project {
+                    Text(title)
+                        .onTapGesture(count: 2) { renameRequest = SidebarListRequest(renaming: node) }
+                        .help("双击重命名" + node.kind.title)
+                        .accessibilityAction(named: Text("重命名")) { renameRequest = SidebarListRequest(renaming: node) }
+                } else {
+                    Text(title)
+                }
+            }
+            .fontWeight(.bold)
+            .lineLimit(1)
+            .truncationMode(.tail)
             Spacer(minLength: 0)
             if target != .trash { archiveButton.font(.callout).fixedSize() }
             if target == .trash && items.contains(where: \.isInTrash) {
@@ -546,7 +576,7 @@ struct ItemListPane: View {
                     .font(.callout)
             }
         }
-        .font(.system(size: 26))
+        .font(.system(size: 23))
         .padding(.horizontal, 26)
         .padding(.top, 24)
         .padding(.bottom, 18)
@@ -554,17 +584,17 @@ struct ItemListPane: View {
     }
 
     private var archiveButton: some View {
-        Button("归档已完成") {
+        Button("隐藏已完成ToDo") {
             do {
                 let count = try ItemActions.archiveCompleted(context: context)
-                showTaskNotice("已归档 \(count) 个条目，可在「已完成」中查看。")
+                showTaskNotice("已隐藏 \(count) 个已完成条目，可在「已完成」中查看。")
             } catch {
-                showTaskNotice("归档失败：\(error.localizedDescription)")
+                showTaskNotice("隐藏失败：\(error.localizedDescription)")
             }
         }
         .disabled(!items.contains(where: \.isPendingArchive))
         .accessibilityIdentifier("archiveCompleted")
-        .help("将所有列表中已勾选的条目移入「已完成」")
+        .help("隐藏所有列表中已勾选的条目，仍可在「已完成」中查看")
     }
 
     private var isCrossList: Bool {

@@ -2,6 +2,33 @@ import Foundation
 import SwiftData
 
 struct SidebarOrganization {
+    enum RenameError: LocalizedError {
+        case emptyName, unavailable
+
+        var errorDescription: String? {
+            switch self {
+            case .emptyName: return "请输入名称。"
+            case .unavailable: return "该项目或区域已不可用。"
+            }
+        }
+    }
+
+    static func rename(_ item: Item, to name: String, context: ModelContext) throws {
+        guard item.modelContext === context, !item.isInTrash, item.kind == .project || item.kind == .area else {
+            throw RenameError.unavailable
+        }
+        let value = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty else { throw RenameError.emptyName }
+        guard item.title != value else { return }
+        let original = (item.title, item.modifiedAt)
+        item.editText(\.title, to: value)
+        do { try context.save() }
+        catch {
+            (item.title, item.modifiedAt) = original
+            throw error
+        }
+    }
+
     enum Destination: Equatable {
         case before(UUID)
         case after(UUID)

@@ -87,6 +87,24 @@ struct SidebarOrganizationChecks {
         try check(newTop.sortIndex > ordered.last!.sortIndex && nextTop.sortIndex > newTop.sortIndex,
                   "New top-level projects append in creation order")
 
+        let savedParent = a.parent?.id
+        let savedRank = a.sortIndex
+        let savedRevision = a.modifiedAt
+        try SidebarOrganization.rename(a, to: "  新项目名称 ", context: context)
+        try SidebarOrganization.rename(home, to: "新区域名称", context: context)
+        try check(a.title == "新项目名称" && a.modifiedAt > savedRevision, "Rename publishes a trimmed title and revision")
+        try check(a.parent?.id == savedParent && a.sortIndex == savedRank && a.isSidebarPinned, "Rename preserves hierarchy, rank, and pin")
+        let unchangedRevision = a.modifiedAt
+        try SidebarOrganization.rename(a, to: a.title, context: context)
+        try check(a.modifiedAt == unchangedRevision, "Unchanged title stays idempotent")
+        do {
+            try SidebarOrganization.rename(home, to: "  ", context: context)
+            throw Failure.assertion("Accepted empty name")
+        } catch SidebarOrganization.RenameError.emptyName { }
+        let renamedRows = try ModelContext(store).fetch(FetchDescriptor<Item>())
+        try check(renamedRows.first { $0.id == a.id }?.title == "新项目名称" &&
+                  renamedRows.first { $0.id == home.id }?.title == "新区域名称", "Project and area names survive reopening")
+
         print("PASS sidebar mixed roots, area moves, drop boundaries, legacy pin, tied ranks, persisted order")
     }
 }

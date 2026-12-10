@@ -2,6 +2,19 @@
 
 EasyTodo 是用于 macOS 和 iPhone 的原生待办应用。任务保存在本机，可通过局域网在设备之间同步。
 
+## Mac 下载与安装
+
+[下载 EasyTodo v0.1 安装包](https://github.com/autumncry/EasyTodo/releases/download/v0.1/EasyTodo-v0.1-macOS.dmg)。支持 macOS 15 或更新版本，适用于 Apple 芯片和 Intel Mac。打开 DMG，将 **EasyTodo.app** 拖入 **Applications（应用程序）**，再从「应用程序」启动。
+
+**首次启动提示「无法验证开发者」时**，请先确认安装包来自官方发布页并核对 SHA-256。v0.1 使用临时签名（ad hoc），未经 Apple 公证。确认来源后，可在「终端」逐行执行以下命令。[官方发布页与校验值](https://github.com/autumncry/EasyTodo/releases/tag/v0.1)
+
+```sh
+xattr -dr com.apple.quarantine "/Applications/EasyTodo.app"
+open "/Applications/EasyTodo.app"
+```
+
+第一行只移除 EasyTodo 的下载隔离标记，第二行启动应用。也可以先尝试打开一次，再在「系统设置 → 隐私与安全性」选择「仍要打开」。如需局域网同步，请在系统单独询问本地网络权限时选择「允许」。[完整安装说明](docs/安装说明.txt) · [Apple 首次打开应用指南](https://support.apple.com/zh-cn/102445)
+
 ## 列表与层级
 
 区域用来组织项目。项目可以独立出现在侧栏，也可以归入一个区域。任务树支持五级：项目中的主任务是第 1 级，每个标题、任务或检查项再向下占一级。区域和项目作为容器，不计入这五级。既有较深的任务树仍能读取，也可以向上整理。

@@ -14,6 +14,8 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "9"
+    "MARKETING_VERSION[sdk=macosx*]": "0.1"
+    "CURRENT_PROJECT_VERSION[sdk=macosx*]": "10"
     CODE_SIGN_STYLE: Automatic
     SWIFT_STRICT_CONCURRENCY: minimal
 targets:

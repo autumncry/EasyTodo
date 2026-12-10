@@ -118,11 +118,14 @@ struct DraftCard: View {
     @Binding var draft: Draft
     var titleFocused: FocusState<Bool>.Binding
     var parentTitle: String?
+    var taskDepth: Int = 1
     var allowsChecklist = true
     let onSubmit: () -> Void
     let onCancel: () -> Void
 
-    #if os(iOS)
+    #if os(macOS)
+    @Environment(\.colorScheme) private var colorScheme
+    #else
     @FocusState private var phoneTitleFocused: Bool
     #endif
     @FocusState private var noteFocused: Bool
@@ -132,11 +135,13 @@ struct DraftCard: View {
 
     var body: some View {
         #if os(macOS)
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         fields
             .padding(14)
-            .background(.background, in: RoundedRectangle(cornerRadius: 9))
-            .overlay {
-                RoundedRectangle(cornerRadius: 9).strokeBorder(.quaternary)
+            .background {
+                shape.fill(.background)
+                    .overlay { if colorScheme == .dark { shape.fill(.white.opacity(0.06)) } }
+                    .overlay { shape.strokeBorder(.primary.opacity(0.10), lineWidth: 1) }
             }
             .shadow(color: .black.opacity(0.07), radius: 5, y: 2)
             .onExitCommand(perform: onCancel)
@@ -148,23 +153,22 @@ struct DraftCard: View {
     }
 
     private var fields: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "square")
-                .foregroundStyle(.secondary)
-                .font(.body)
-                .padding(.top, 3)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 9) {
-                if let parentTitle {
-                    Label(parentTitle, systemImage: "arrow.turn.down.right")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .accessibilityLabel("父项：\(parentTitle)")
-                }
+        VStack(alignment: .leading, spacing: 9) {
+            if let parentTitle {
+                Label(parentTitle, systemImage: "arrow.turn.down.right")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .padding(.leading, titleInset)
+                    .accessibilityLabel("父项：\(parentTitle)")
+            }
+            HStack(spacing: 8) {
+                TaskHierarchyMarker(depth: taskDepth)
+                    .frame(width: markerColumn)
+                    .accessibilityHidden(true)
                 TextField(parentTitle == nil ? "新建待办事项" : "新建子待办", text: $draft.title)
                     .textFieldStyle(.plain)
-                    .font(.body.weight(.medium))
+                    .modifier(TaskTitleFont(depth: taskDepth))
                     .accessibilityLabel("待办标题")
                     .accessibilityIdentifier("composeTitle")
                     #if os(macOS)
@@ -174,32 +178,21 @@ struct DraftCard: View {
                     #endif
                     .submitLabel(.done)
                     .onSubmit(onSubmit)
+            }
 
-                TextField("备注", text: $draft.note, axis: .vertical)
-                    .textFieldStyle(.plain)
-                    .font(.callout)
-                    .lineLimit(1...8)
-                    .focused($noteFocused)
+            TextField("备注", text: $draft.note, axis: .vertical)
+                .textFieldStyle(.plain)
+                .font(.callout)
+                .lineLimit(1...8)
+                .padding(.leading, titleInset)
+                .focused($noteFocused)
 
-                ForEach($draft.checklist) { $line in
-                    HStack(spacing: 7) {
-                        Image(systemName: "square").font(.caption).foregroundStyle(.tertiary)
-                        TextField("检查项", text: $line.title)
-                            .textFieldStyle(.plain)
-                            .font(.callout)
-                            .focused($focusedChecklistID, equals: line.id)
-                            .onSubmit { addChecklistLine() }
-                        Button {
-                            draft.checklist.removeAll { $0.id == line.id }
-                        } label: {
-                            Image(systemName: "minus.circle")
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel("移除检查项")
-                    }
-                }
+            if !draft.checklist.isEmpty || allowsChecklist {
+                checklistFields
+                    .padding(.leading, ChecklistFormRowMetrics.childInset(parentDepth: taskDepth))
+            }
 
+            VStack(alignment: .leading, spacing: 9) {
                 if showsTagInput || !draft.tagInput.isEmpty {
                     TextField("输入标签，按回车添加", text: $draft.tagInput)
                         .textFieldStyle(.plain)
@@ -262,6 +255,7 @@ struct DraftCard: View {
                 .controlSize(.small)
                 #endif
             }
+            .padding(.leading, titleInset)
         }
         #if os(macOS)
         .task { titleFocused.wrappedValue = true }
@@ -275,6 +269,59 @@ struct DraftCard: View {
             }
         }
         #endif
+    }
+
+    private let markerColumn: CGFloat = 24
+    private var titleInset: CGFloat { markerColumn + 8 }
+    private var checklistDepth: Int { taskDepth + 1 }
+
+    private var checklistFields: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach($draft.checklist) { $line in
+                ChecklistFormRow {
+                    HStack(spacing: 8) {
+                        draftChecklistMarker
+                        TextField("检查项", text: $line.title)
+                            .textFieldStyle(.plain)
+                            .modifier(TaskTitleFont(depth: checklistDepth))
+                            .focused($focusedChecklistID, equals: line.id)
+                            .onSubmit { addChecklistLine() }
+                        Button {
+                            draft.checklist.removeAll { $0.id == line.id }
+                        } label: {
+                            Image(systemName: "xmark").font(.caption)
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("移除检查项")
+                    }
+                }
+            }
+            if allowsChecklist && draft.checklist.last?.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty != true {
+                ChecklistFormRow {
+                    Button(action: addChecklistLine) {
+                        HStack(spacing: 8) {
+                            draftChecklistMarker
+                            Text("新增检查项")
+                                .modifier(TaskTitleFont(depth: checklistDepth))
+                                .foregroundStyle(.secondary)
+                            Spacer(minLength: 0)
+                        }
+                        .frame(minHeight: ChecklistFormRowMetrics.height)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("composeAddChecklist")
+                }
+            }
+            Divider().accessibilityHidden(true)
+        }
+    }
+
+    private var draftChecklistMarker: some View {
+        TaskHierarchyMarker(depth: checklistDepth)
+            .frame(width: markerColumn)
+            .accessibilityHidden(true)
     }
 
     private func addChecklistLine() {
@@ -301,5 +348,32 @@ struct DraftCard: View {
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .help(label)
+    }
+}
+
+
+// Used by both editable checklists so separators and tap targets line up.
+enum ChecklistFormRowMetrics {
+    #if os(macOS)
+    static let height: CGFloat = 30
+    #else
+    static let height: CGFloat = 44
+    #endif
+
+    static func childInset(parentDepth: Int) -> CGFloat {
+        let parentLevel = max(1, parentDepth)
+        return TaskHierarchyAppearance.indent(for: parentLevel) - TaskHierarchyAppearance.indent(for: parentLevel - 1)
+    }
+}
+
+struct ChecklistFormRow<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Divider().accessibilityHidden(true)
+            content()
+                .frame(maxWidth: .infinity, minHeight: ChecklistFormRowMetrics.height, alignment: .leading)
+        }
     }
 }

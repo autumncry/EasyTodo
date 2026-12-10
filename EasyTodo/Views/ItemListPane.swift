@@ -212,6 +212,7 @@ struct ItemListPane: View {
         let parent = parentID.flatMap { id in items.first { $0.id == id } }
         let parentTitle = location.parentID.map { _ in parent?.title ?? "原父项" }
         return DraftCard(draft: binding, titleFocused: $draftTitleFocused, parentTitle: parentTitle,
+                         taskDepth: (parent?.listDepth ?? 0) + 1,
                          allowsChecklist: ItemActions.canAdd(.todo, under: parent, withChecklist: true),
                          onSubmit: { commitDraft(for: location) },
                          onCancel: { cancelDraft(for: location) })
@@ -412,6 +413,7 @@ struct ItemListPane: View {
                     reorderSession: reorderSession, section: section.id,
                     sourcePath: row.sourcePath ?? (usesFilteredTree && row.depth == 0 ? row.item.parent?.title : nil),
                     onSelect: { selectedItemID = row.id })
+        .listRowSeparator(TaskHierarchyAppearance.markerDepth(for: row.item) > 1 ? .visible : .automatic, edges: .bottom)
         .modifier(TaskRowDrop(item: row.item, session: reorderSession, section: section.id))
         .tag(row.id)
         .swipeActions(edge: .leading, allowsFullSwipe: true) {

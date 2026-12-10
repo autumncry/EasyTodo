@@ -15,8 +15,6 @@ struct ItemRowView: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            if depth > 0 { Color.clear.frame(width: CGFloat(depth) * 18, height: 1) }
-
             if hasChildren {
                 Button(action: onToggleCollapse) {
                     Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
@@ -89,47 +87,8 @@ struct ItemRowView: View {
             }
             .buttonStyle(.plain)
         }
+        .padding(.leading, TaskHierarchyAppearance.indent(for: depth))
         .padding(.vertical, 1)
-    }
-}
-
-// Use the stored task depth even when a filtered list displays a nested task at its top level.
-private struct TaskLevelStyle {
-    let checkbox: CGFloat
-    let macTitle: CGFloat
-    let phoneTitle: CGFloat
-    let weight: Font.Weight
-
-    private static let levels: [Self] = [
-        .init(checkbox: 24, macTitle: 18, phoneTitle: 21, weight: .semibold),
-        .init(checkbox: 20, macTitle: 16, phoneTitle: 19, weight: .medium),
-        .init(checkbox: 17, macTitle: 14, phoneTitle: 17, weight: .regular),
-        .init(checkbox: 15, macTitle: 13, phoneTitle: 16, weight: .regular),
-        .init(checkbox: 13, macTitle: 12, phoneTitle: 15, weight: .regular)
-    ]
-
-    static func style(for item: Item) -> Self {
-        levels[min(max(item.listDepth, 1), levels.count) - 1]
-    }
-}
-
-struct TaskTitleFont: ViewModifier {
-    @Environment(\.legibilityWeight) private var legibilityWeight
-    @ScaledMetric private var pointSize: CGFloat
-    private let weight: Font.Weight
-
-    init(for item: Item) {
-        let style = TaskLevelStyle.style(for: item)
-        #if os(macOS)
-        _pointSize = ScaledMetric(wrappedValue: style.macTitle, relativeTo: .body)
-        #else
-        _pointSize = ScaledMetric(wrappedValue: style.phoneTitle, relativeTo: .body)
-        #endif
-        weight = style.weight
-    }
-
-    func body(content: Content) -> some View {
-        content.font(.system(size: pointSize, weight: legibilityWeight == .bold ? .bold : weight))
     }
 }
 
@@ -153,9 +112,9 @@ struct CompletionControl: View {
     var reorderSession: TaskReorderSession?
     var section = ""
 
-    private var boxSize: CGFloat {
-        TaskLevelStyle.style(for: item).checkbox
-    }
+    #if os(macOS)
+    @State private var hoveringCompletion = false
+    #endif
 
     private var title: String {
         switch item.status {
@@ -183,7 +142,8 @@ struct CompletionControl: View {
                         .font(.system(size: 9, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .frame(width: 14)
-                        .accessibilityLabel("拖动调整同级顺序")
+                        .opacity(TaskHierarchyAppearance.markerDepth(for: item) <= 1 || hoveringCompletion ? 1 : 0)
+                    .accessibilityLabel("拖动调整同级顺序")
                         .accessibilityIdentifier("taskGrip." + item.id.uuidString)
                     checkbox
                 }
@@ -191,7 +151,8 @@ struct CompletionControl: View {
                     MacTaskReorderMouseArea(item: item, session: reorderSession, section: section, toggle: toggle)
                         .accessibilityHidden(true)
                 }
-                .help("点击方框完成，拖动方框或抓手调整同级顺序")
+                .onHover { hoveringCompletion = $0 }
+                .help("点按标记更改完成状态，拖动可调整同级顺序")
                 #else
                 HStack(spacing: 0) {
                     IOSTaskReorderGrip(item: item, session: reorderSession.touch, section: section)
@@ -208,16 +169,7 @@ struct CompletionControl: View {
 
     private var checkbox: some View {
         Button(action: toggle) {
-            ZStack {
-                RoundedRectangle(cornerRadius: boxSize * 0.21, style: .continuous)
-                    .strokeBorder(item.isFlagged ? Color.orange : Color.secondary.opacity(0.8), lineWidth: 1.4)
-                    .frame(width: boxSize, height: boxSize)
-                if item.status != .open {
-                    Image(systemName: item.isCompleted ? "checkmark" : "minus")
-                        .font(.system(size: boxSize * 0.6, weight: .bold))
-                        .foregroundStyle(.primary)
-                }
-            }
+            TaskHierarchyMarker(depth: TaskHierarchyAppearance.markerDepth(for: item), status: item.status, isFlagged: item.isFlagged)
             .frame(width: TaskRowMetrics.controlSize, height: TaskRowMetrics.controlSize)
             .contentShape(Rectangle())
         }

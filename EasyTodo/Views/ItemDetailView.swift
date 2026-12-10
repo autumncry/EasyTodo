@@ -10,6 +10,7 @@ struct ItemDetailView: View {
     var onClose: () -> Void = {}
 
     @FocusState private var notesFocused: Bool
+    @FocusState private var newChecklistFocused: Bool
     @StateObject private var checklistReorder = TaskReorderSession()
     @State private var newChecklist = ""
     @State private var newTagName = ""
@@ -33,7 +34,7 @@ struct ItemDetailView: View {
                         CompletionControl(item: item)
 
                         TextField("标题", text: item.editing(\.title), axis: .vertical)
-                            .font(.title3.weight(.semibold))
+                            .modifier(TaskTitleFont(for: item))
                             .strikethrough(item.isCompleted)
                             .textFieldStyle(.plain)
                     }
@@ -132,30 +133,61 @@ struct ItemDetailView: View {
         }
     }
 
-    private var checklistBlock: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(checklist) { child in
-                ChecklistRowView(item: child, reorderSession: checklistReorder)
+    @ViewBuilder private var checklistBlock: some View {
+        let showNewLine = item.kind.canContainChildren && !item.isInTrash
+        if !checklist.isEmpty || showNewLine {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(checklist) { child in
+                    ChecklistFormRow {
+                        ChecklistRowView(item: child, reorderSession: checklistReorder)
+                    }
                     .modifier(TaskRowDrop(item: child, session: checklistReorder, section: "checklist"))
-            }
-            if item.kind.canContainChildren && !item.isInTrash {
-                HStack(spacing: 8) {
-                    Image(systemName: "plus")
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                    TextField(ItemActions.canAdd(.checklist, under: item) ? "新增检查项" : "已达层级上限（5 层）",
-                              text: $newChecklist)
-                        .disabled(!ItemActions.canAdd(.checklist, under: item))
-                        .textFieldStyle(.plain)
-                        .onSubmit {
-                            let name = newChecklist.trimmingCharacters(in: .whitespaces)
-                            guard !name.isEmpty else { return }
-                            if ItemActions.addChecklistItem(to: item, title: name, context: context) {
-                                newChecklist = ""
-                            }
-                        }
                 }
+                if showNewLine {
+                    ChecklistFormRow { newChecklistLine }
+                }
+                Divider().accessibilityHidden(true)
             }
+            // The drag handle already offsets a live row's circle to the right.
+            .padding(.leading, max(0, ChecklistFormRowMetrics.childInset(parentDepth: item.listDepth) - checklistGripWidth))
+        }
+    }
+
+    private var checklistGripWidth: CGFloat {
+        guard !item.isArchived else { return 0 }
+        #if os(macOS)
+        return 14
+        #else
+        return 25
+        #endif
+    }
+
+    private var newChecklistLine: some View {
+        let allowed = ItemActions.canAdd(.checklist, under: item)
+        let depth = max(2, item.listDepth + 1)
+        return HStack(spacing: 8) {
+            HStack(spacing: 0) {
+                if checklistGripWidth > 0 { Color.clear.frame(width: checklistGripWidth) }
+                TaskHierarchyMarker(depth: depth)
+                    .opacity(allowed ? 1 : 0)
+                    .frame(width: ChecklistFormRowMetrics.height, height: ChecklistFormRowMetrics.height)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { if allowed { newChecklistFocused = true } }
+            .accessibilityHidden(true)
+            TextField(allowed ? "新增检查项" : "已达层级上限（5 层）", text: $newChecklist)
+                .textFieldStyle(.plain)
+                .modifier(TaskTitleFont(depth: depth))
+                .disabled(!allowed)
+                .focused($newChecklistFocused)
+                .accessibilityIdentifier("detailAddChecklist")
+                .onSubmit {
+                    let name = newChecklist.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !name.isEmpty else { return }
+                    if ItemActions.addChecklistItem(to: item, title: name, context: context) {
+                        newChecklist = ""
+                    }
+                }
         }
     }
 
@@ -258,11 +290,11 @@ struct ChecklistRowView: View {
             Button { ItemActions.softDelete(item, context: context) } label: {
                 Image(systemName: "xmark")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("移除检查项")
         }
-        .padding(.leading, 2)
     }
 }
 

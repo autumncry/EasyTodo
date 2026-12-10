@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0E69A2FB3D34F0FE074390B2 /* TaskHierarchyAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2272617AD61AD220E7D4812A /* TaskHierarchyAppearance.swift */; };
 		1D96EE22D8FA790A8803EFE7 /* IOSTaskRowReordering.swift in Sources */ = {isa = PBXBuildFile; fileRef = 634B5B8F79646D32AB3353BA /* IOSTaskRowReordering.swift */; };
 		2312987A15EDA79CCD4F2EC1 /* SmartList.swift in Sources */ = {isa = PBXBuildFile; fileRef = C83D1D5FB2E2B1C49DC4ACEF /* SmartList.swift */; };
 		2C43EE2B30DB4F4B9E92EEEF /* EasyTodoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D9EFAD366C4EBEA5751678D /* EasyTodoApp.swift */; };
@@ -32,6 +33,7 @@
 
 /* Begin PBXFileReference section */
 		1AD045EE404CC34B4B73DC0A /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
+		2272617AD61AD220E7D4812A /* TaskHierarchyAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskHierarchyAppearance.swift; sourceTree = "<group>"; };
 		34FFEAFB2077C627EBE94C19 /* DraftCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DraftCard.swift; sourceTree = "<group>"; };
 		39025FD759CE2DE0C2E109D8 /* SidebarOrganization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarOrganization.swift; sourceTree = "<group>"; };
 		4C147F1B4ED1CCBA478595D3 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
@@ -126,6 +128,7 @@
 				6877AB1FFF42B0863C7A8115 /* MacSidebarDrop.swift */,
 				83D7467416EBBF29DB8E9C37 /* RootView.swift */,
 				1AD045EE404CC34B4B73DC0A /* SidebarView.swift */,
+				2272617AD61AD220E7D4812A /* TaskHierarchyAppearance.swift */,
 				7F38E28ECF65B3E24A0675D6 /* TaskRowReordering.swift */,
 			);
 			path = Views;
@@ -249,6 +252,7 @@
 				CCE96E94965E349F7C0829BF /* SidebarView.swift in Sources */,
 				2312987A15EDA79CCD4F2EC1 /* SmartList.swift in Sources */,
 				600F2B7210F966BA1D7BB66A /* SyncSnapshot.swift in Sources */,
+				0E69A2FB3D34F0FE074390B2 /* TaskHierarchyAppearance.swift in Sources */,
 				A74C7B8BDFBCDAEF8F45F5CA /* TaskRowReordering.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -292,7 +296,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -388,7 +392,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

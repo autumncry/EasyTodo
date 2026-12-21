@@ -200,6 +200,11 @@ struct ItemListPane: View {
             searchText = ""
             isSearching = false
         }
+        #if os(macOS)
+        .onOpenURL { url in
+            if WidgetDestination(url: url) != nil && isSearching { closeSearch() }
+        }
+        #endif
     }
 
     private func errorShown(inSheet: Bool) -> Binding<Bool> {

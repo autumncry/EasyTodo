@@ -15,6 +15,12 @@ open "/Applications/EasyTodo.app"
 
 第一行只移除 EasyTodo 的下载隔离标记，第二行启动应用。也可以先尝试打开一次，再在「系统设置 → 隐私与安全性」选择「仍要打开」。如需局域网同步，请在系统单独询问本地网络权限时选择「允许」。[完整安装说明](docs/安装说明.txt) · [Apple 首次打开应用指南](https://support.apple.com/zh-cn/102445)
 
+## Mac 桌面小组件（开发版）
+
+首次打开带小组件的 EasyTodo 后，右键点桌面空白处，选择「编辑小组件」，搜索 EasyTodo，选择小、中或大号。默认显示「今天」的未完成待办，包括过期和今晚的任务。右键点小组件，选择「编辑小组件」，可单独切换到「收件箱」或「已加旗帜」。
+
+点标题打开完整列表，点某一行打开任务详情。主应用在保存或接收同步后更新本机共享摘要，由 macOS 安排刷新。GitHub 上的 v0.1 安装包发布早于此功能。
+
 ## 列表与层级
 
 区域用来组织项目。项目可以独立出现在侧栏，也可以归入一个区域。任务树支持五级：项目中的主任务是第 1 级，每个标题、任务或检查项再向下占一级。区域和项目作为容器，不计入这五级。既有较深的任务树仍能读取，也可以向上整理。
@@ -37,6 +43,8 @@ open "/Applications/EasyTodo.app"
 ## 构建和测试
 
 使用 Xcode 打开 `EasyTodo.xcodeproj`，选择 `EasyTodo` scheme 和 Mac 或 iPhone 模拟器。部署目标为 macOS 15 和 iOS 18。工程已提交；修改 `project.yml` 后可用 XcodeGen 的 `xcodegen generate` 重新生成。
+
+Mac 小组件需要主应用与扩展使用同一团队签名。在 Xcode 中为两个 target 选择相同团队，或在 `Config/LocalSigning.xcconfig` 中设置 `DEVELOPMENT_TEAM`。共享容器使用团队标识前缀，原有 SwiftData 数据库仍由主应用管理。
 
 ```sh
 xcodebuild -project EasyTodo.xcodeproj -scheme EasyTodo \

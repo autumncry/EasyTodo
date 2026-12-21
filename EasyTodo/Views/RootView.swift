@@ -75,6 +75,12 @@ struct RootView: View {
         Group {
             #if os(macOS)
             macLayout
+                .handlesExternalEvents(preferring: ["easytodo://list/"], allowing: ["*"])
+                .onOpenURL(perform: openWidgetLink)
+                .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { notification in
+                    guard let saved = notification.object as? ModelContext, saved.container === context.container else { return }
+                    WidgetSnapshot.publish(from: context.container)
+                }
             #else
             if sizeClass == .compact {
                 phoneLayout
@@ -109,9 +115,12 @@ struct RootView: View {
             do { try await Task.sleep(for: .seconds(4)) } catch { return }
             notices.dismiss(id)
         }
+        #if os(iOS)
         .onChange(of: target) { _, _ in selectedItemID = nil }
+        #endif
         .onChange(of: viewingArchivedNode) { _, isArchived in
             guard isArchived else { return }
+            selectedItemID = nil
             target = .smart(.logbook)
             #if os(iOS)
             if sizeClass == .compact { phonePath = NavigationPath([NavTarget.smart(.logbook)]) }
@@ -143,6 +152,23 @@ struct RootView: View {
     }
 
     #if os(macOS)
+    private var sidebarTarget: Binding<NavTarget?> {
+        Binding(get: { target }, set: { destination in
+            if target != destination { selectedItemID = nil }
+            target = destination
+        })
+    }
+
+    private func openWidgetLink(_ url: URL) {
+        guard let destination = WidgetDestination(url: url),
+              let list = SmartList(rawValue: destination.list.rawValue) else { return }
+        bootstrap()
+        target = .smart(list)
+        selectedItemID = allItems.first { $0.id == destination.itemID && $0.isOpen &&
+            ($0.kind == .todo || $0.kind == .checklist) }?.id
+        if selectedItemID != nil { showDetail = true }
+    }
+
     // Reserve a fixed band outside each scroll view. Only backgrounds and dividers
     // extend behind the native window controls.
     private static let windowDragHeight: CGFloat = 38
@@ -167,11 +193,11 @@ struct RootView: View {
         HStack(spacing: 0) {
             if showSidebar {
                 VStack(spacing: 0) {
-                    SidebarView(target: $target, items: allItems, tags: allTags)
+                    SidebarView(target: sidebarTarget, items: allItems, tags: allTags)
                         .environmentObject(sync)
                         .scrollContentBackground(.hidden)
                         .clipped()
-                    SidebarFooter(target: $target, canShowDetails: selectedItem != nil,
+                    SidebarFooter(target: sidebarTarget, canShowDetails: selectedItem != nil,
                                   showSidebar: $showSidebar, showDetail: $showDetail, items: allItems)
                 }
                 .padding(.top, Self.windowDragHeight)
@@ -271,6 +297,9 @@ struct RootView: View {
         guard !seeded else { return }
         seeded = true
         SeedLoader.importIfNeeded(context: context)
+        #if os(macOS)
+        WidgetSnapshot.publish(from: context.container)
+        #endif
         configureSync()
         applyLaunchPresets()
         #if os(iOS)

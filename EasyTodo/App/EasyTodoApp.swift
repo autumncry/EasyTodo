@@ -15,15 +15,11 @@ struct EasyTodoApp: App {
     static func makeContainer() -> ModelContainer {
         let schema = Schema([Item.self, Tag.self, LegacySeedAlias.self, PurgedItem.self])
         do {
-            if AppConfig.useCloudKit {
-                let config = ModelConfiguration("EasyTodo",
-                                                schema: schema,
-                                                cloudKitDatabase: .private(AppConfig.cloudKitContainerID))
-                return try ModelContainer(for: schema, configurations: [config])
-            } else {
-                let config = ModelConfiguration("EasyTodo", schema: schema)
-                return try ModelContainer(for: schema, configurations: [config])
-            }
+            // Adding a widget group must not redirect the existing EasyTodo.store.
+            let config = ModelConfiguration("EasyTodo", schema: schema, groupContainer: .none,
+                                            cloudKitDatabase: AppConfig.useCloudKit
+                                                ? .private(AppConfig.cloudKitContainerID) : .automatic)
+            return try ModelContainer(for: schema, configurations: [config])
         } catch {
             fatalError("无法创建 ModelContainer: \(error)")
         }

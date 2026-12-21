@@ -98,11 +98,7 @@ extension Item {
     }
 
     var isToday: Bool {
-        guard isVisibleInActiveLists else { return false }
-        let cal = Calendar.current
-        if let d = deadline, cal.isDateInToday(d) || d < Date() { return true }
-        if let s = startDate, cal.isDateInToday(s) || s < Date() { return true }
-        return false
+        isVisibleInActiveLists && TaskDay.isDue(start: startDate, deadline: deadline, on: Date(), calendar: .current)
     }
     var isUpcoming: Bool {
         guard isVisibleInActiveLists, !isSomeday, !isEvening else { return false }

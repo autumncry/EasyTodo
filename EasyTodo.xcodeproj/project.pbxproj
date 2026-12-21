@@ -12,21 +12,27 @@
 		1D96EE22D8FA790A8803EFE7 /* IOSTaskRowReordering.swift in Sources */ = {isa = PBXBuildFile; fileRef = 634B5B8F79646D32AB3353BA /* IOSTaskRowReordering.swift */; };
 		2312987A15EDA79CCD4F2EC1 /* SmartList.swift in Sources */ = {isa = PBXBuildFile; fileRef = C83D1D5FB2E2B1C49DC4ACEF /* SmartList.swift */; };
 		2C43EE2B30DB4F4B9E92EEEF /* EasyTodoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D9EFAD366C4EBEA5751678D /* EasyTodoApp.swift */; };
+		2E0F78D021B19AB5A3142CCD /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893B389821727BCE07437376 /* WidgetSnapshot.swift */; };
+		32E6BBFF1377A8B06ACC0168 /* TodoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7668D8222B7D1A6B834494F6 /* TodoListView.swift */; };
 		355A180F334AE2F8EC436A67 /* SidebarOrganization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39025FD759CE2DE0C2E109D8 /* SidebarOrganization.swift */; };
 		3B6EFB35129EE616B6557D5B /* MacSidebarDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6877AB1FFF42B0863C7A8115 /* MacSidebarDrop.swift */; };
 		42A06107A710F17885F44E99 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83D7467416EBBF29DB8E9C37 /* RootView.swift */; };
+		4B0D5D152768C4B4C9C24AC1 /* EasyTodoWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4FFF0F58A2C284BFFDBC3137 /* EasyTodoWidget.appex */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5AC75281B2A9ADCD3374E9AD /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73334BB7C18FF487F7C274D5 /* Models.swift */; };
 		5DDA4240F6500AA289904894 /* SchedulePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97D9E0D687712E72DF176ABA /* SchedulePicker.swift */; };
 		600F2B7210F966BA1D7BB66A /* SyncSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8C4570EE9DD7C737F660B8D /* SyncSnapshot.swift */; };
+		67994A28C62A5CE680611696 /* WidgetPublishing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 067F3FEBC0750FE11E799698 /* WidgetPublishing.swift */; };
 		70C68A40B648E1DF9F742369 /* LANSyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 949EAE1C46AD5AB0231CBAA4 /* LANSyncEngine.swift */; };
 		772A530E84276112C32673B7 /* SeedLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCD08BFC20E716EF04C2DBFD /* SeedLoader.swift */; };
 		7FECA4BE826AAF035FA765CF /* ItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCCEC4643872305F09557A4F /* ItemDetailView.swift */; };
 		9EFF8E5CA3E7FEA35B92A94D /* ItemActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 641B99F28996DCBDD3011201 /* ItemActions.swift */; };
 		A1D3280182BEB6C0805F372A /* seed.json in Resources */ = {isa = PBXBuildFile; fileRef = B2DF9569FDCA88DA1407B141 /* seed.json */; };
 		A7073A050D61FE3FFE5C9E00 /* MigrationTemplates in Resources */ = {isa = PBXBuildFile; fileRef = E47EB94197AEDCE93E617D4F /* MigrationTemplates */; };
+		A725D25B4068537A89225018 /* EasyTodoWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8568F9AAFD24502C2F61F76E /* EasyTodoWidget.swift */; };
 		A74C7B8BDFBCDAEF8F45F5CA /* TaskRowReordering.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F38E28ECF65B3E24A0675D6 /* TaskRowReordering.swift */; };
 		AF5083E7A400DA8F639D0C1B /* DraftCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34FFEAFB2077C627EBE94C19 /* DraftCard.swift */; };
 		B24A1069067493D76FC3C067 /* ItemOrdering.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B6C9E5B9E9969B5F4EE00B4 /* ItemOrdering.swift */; };
+		B86CD4D776A197A881BD4BA0 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893B389821727BCE07437376 /* WidgetSnapshot.swift */; };
 		BD67CD9D197E8686447C67F6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FACA8B774A4D4D2BB53337B9 /* Assets.xcassets */; };
 		CCE96E94965E349F7C0829BF /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AD045EE404CC34B4B73DC0A /* SidebarView.swift */; };
 		CFD2ABB66BADCEE7A43BFF98 /* TaskSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1D6C007FE1D05356D2EFC8 /* TaskSchedule.swift */; };
@@ -35,12 +41,38 @@
 		F6F843AEFD09E9D3E4E2F7DC /* TaskTags.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0FA495686C0CCEFC3D2202F /* TaskTags.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		058E96EB019E26C65399A39C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6FDBE30E8159F1E3486838C4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7B0322B9E3FE999307168EBE;
+			remoteInfo = EasyTodoWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FAFADE08FDE5520F68374FD0 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4B0D5D152768C4B4C9C24AC1 /* EasyTodoWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		067F3FEBC0750FE11E799698 /* WidgetPublishing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPublishing.swift; sourceTree = "<group>"; };
 		1AD045EE404CC34B4B73DC0A /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
 		2272617AD61AD220E7D4812A /* TaskHierarchyAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskHierarchyAppearance.swift; sourceTree = "<group>"; };
 		34FFEAFB2077C627EBE94C19 /* DraftCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DraftCard.swift; sourceTree = "<group>"; };
 		39025FD759CE2DE0C2E109D8 /* SidebarOrganization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarOrganization.swift; sourceTree = "<group>"; };
 		4C147F1B4ED1CCBA478595D3 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		4FFF0F58A2C284BFFDBC3137 /* EasyTodoWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = EasyTodoWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5B9B35D409192A0404321686 /* TagPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagPicker.swift; sourceTree = "<group>"; };
 		5C2B9321694648578C5F2955 /* ItemListPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemListPane.swift; sourceTree = "<group>"; };
 		5D9EFAD366C4EBEA5751678D /* EasyTodoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EasyTodoApp.swift; sourceTree = "<group>"; };
@@ -49,9 +81,12 @@
 		6877AB1FFF42B0863C7A8115 /* MacSidebarDrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSidebarDrop.swift; sourceTree = "<group>"; };
 		6B6C9E5B9E9969B5F4EE00B4 /* ItemOrdering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemOrdering.swift; sourceTree = "<group>"; };
 		73334BB7C18FF487F7C274D5 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		7668D8222B7D1A6B834494F6 /* TodoListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoListView.swift; sourceTree = "<group>"; };
 		7E1D6C007FE1D05356D2EFC8 /* TaskSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSchedule.swift; sourceTree = "<group>"; };
 		7F38E28ECF65B3E24A0675D6 /* TaskRowReordering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRowReordering.swift; sourceTree = "<group>"; };
 		83D7467416EBBF29DB8E9C37 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		8568F9AAFD24502C2F61F76E /* EasyTodoWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EasyTodoWidget.swift; sourceTree = "<group>"; };
+		893B389821727BCE07437376 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
 		949EAE1C46AD5AB0231CBAA4 /* LANSyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LANSyncEngine.swift; sourceTree = "<group>"; };
 		95015E1C8C35B4EAE7C799D3 /* EasyTodo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = EasyTodo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		97D9E0D687712E72DF176ABA /* SchedulePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchedulePicker.swift; sourceTree = "<group>"; };
@@ -61,6 +96,7 @@
 		C83D1D5FB2E2B1C49DC4ACEF /* SmartList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartList.swift; sourceTree = "<group>"; };
 		D0FA495686C0CCEFC3D2202F /* TaskTags.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskTags.swift; sourceTree = "<group>"; };
 		D402F99D068F512801E46896 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		D420DC256C3D3824AC44BB4D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		DCD08BFC20E716EF04C2DBFD /* SeedLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedLoader.swift; sourceTree = "<group>"; };
 		E47EB94197AEDCE93E617D4F /* MigrationTemplates */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MigrationTemplates; path = EasyTodo/Resources/MigrationTemplates; sourceTree = SOURCE_ROOT; };
 		E8C4570EE9DD7C737F660B8D /* SyncSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncSnapshot.swift; sourceTree = "<group>"; };
@@ -86,8 +122,19 @@
 			isa = PBXGroup;
 			children = (
 				95015E1C8C35B4EAE7C799D3 /* EasyTodo.app */,
+				4FFF0F58A2C284BFFDBC3137 /* EasyTodoWidget.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		478FD54EB9A9D77053963FA8 /* EasyTodoWidget */ = {
+			isa = PBXGroup;
+			children = (
+				8568F9AAFD24502C2F61F76E /* EasyTodoWidget.swift */,
+				D420DC256C3D3824AC44BB4D /* Info.plist */,
+				7668D8222B7D1A6B834494F6 /* TodoListView.swift */,
+			);
+			path = EasyTodoWidget;
 			sourceTree = "<group>";
 		};
 		57A9BDE2BB3B398991BA94C5 /* Config */ = {
@@ -111,6 +158,7 @@
 			children = (
 				57A9BDE2BB3B398991BA94C5 /* Config */,
 				0D3EA9D978F2C1E1084F64F1 /* EasyTodo */,
+				478FD54EB9A9D77053963FA8 /* EasyTodoWidget */,
 				26C4C702921F159F9E70F067 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -171,6 +219,8 @@
 				C83D1D5FB2E2B1C49DC4ACEF /* SmartList.swift */,
 				7E1D6C007FE1D05356D2EFC8 /* TaskSchedule.swift */,
 				D0FA495686C0CCEFC3D2202F /* TaskTags.swift */,
+				067F3FEBC0750FE11E799698 /* WidgetPublishing.swift */,
+				893B389821727BCE07437376 /* WidgetSnapshot.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -184,10 +234,12 @@
 			buildPhases = (
 				0EB88BE6F69F619340B0B45A /* Sources */,
 				FDBDCCE75A7A4EA3236F0716 /* Resources */,
+				FAFADE08FDE5520F68374FD0 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				5CC36D8B02C0FD02D1151129 /* PBXTargetDependency */,
 			);
 			name = EasyTodo;
 			packageProductDependencies = (
@@ -195,6 +247,23 @@
 			productName = EasyTodo;
 			productReference = 95015E1C8C35B4EAE7C799D3 /* EasyTodo.app */;
 			productType = "com.apple.product-type.application";
+		};
+		7B0322B9E3FE999307168EBE /* EasyTodoWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 99AE099C67336260EFFA527A /* Build configuration list for PBXNativeTarget "EasyTodoWidget" */;
+			buildPhases = (
+				69405BA8AE5EE0F881CB712E /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = EasyTodoWidget;
+			packageProductDependencies = (
+			);
+			productName = EasyTodoWidget;
+			productReference = 4FFF0F58A2C284BFFDBC3137 /* EasyTodoWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -206,6 +275,9 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					4154BD92B48FD50CF2ADB1EB = {
+						ProvisioningStyle = Automatic;
+					};
+					7B0322B9E3FE999307168EBE = {
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -225,6 +297,7 @@
 			projectRoot = "";
 			targets = (
 				4154BD92B48FD50CF2ADB1EB /* EasyTodo */,
+				7B0322B9E3FE999307168EBE /* EasyTodoWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -270,10 +343,33 @@
 				A74C7B8BDFBCDAEF8F45F5CA /* TaskRowReordering.swift in Sources */,
 				CFD2ABB66BADCEE7A43BFF98 /* TaskSchedule.swift in Sources */,
 				F6F843AEFD09E9D3E4E2F7DC /* TaskTags.swift in Sources */,
+				67994A28C62A5CE680611696 /* WidgetPublishing.swift in Sources */,
+				2E0F78D021B19AB5A3142CCD /* WidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		69405BA8AE5EE0F881CB712E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A725D25B4068537A89225018 /* EasyTodoWidget.swift in Sources */,
+				32E6BBFF1377A8B06ACC0168 /* TodoListView.swift in Sources */,
+				B86CD4D776A197A881BD4BA0 /* WidgetSnapshot.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5CC36D8B02C0FD02D1151129 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilters = (
+				macos,
+			);
+			target = 7B0322B9E3FE999307168EBE /* EasyTodoWidget */;
+			targetProxy = 058E96EB019E26C65399A39C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		15F6C78427C39FA89046378A /* Debug */ = {
@@ -310,11 +406,14 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 9;
 				"CURRENT_PROJECT_VERSION[sdk=macosx*]" = 10;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				EASYTODO_APP_ID = com.caorunyu.easytodo;
+				"EASYTODO_WIDGET_GROUP[sdk=macosx*]" = "$(DEVELOPMENT_TEAM).$(EASYTODO_APP_ID)";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -339,7 +438,6 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_STRICT_CONCURRENCY = minimal;
@@ -347,15 +445,34 @@
 			};
 			name = Debug;
 		};
+		60C1C88F759D03257B16D329 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = EasyTodoWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(EASYTODO_APP_ID).widget";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
 		79F66E9F1A71A0398F9CA483 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGNING_ALLOWED = NO;
 				"CODE_SIGNING_ALLOWED[sdk=iphoneos*]" = YES;
-				CODE_SIGNING_REQUIRED = NO;
+				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
 				"CODE_SIGNING_REQUIRED[sdk=iphoneos*]" = YES;
-				CODE_SIGN_IDENTITY = "-";
+				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Config/Mac.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Development";
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = EasyTodo/Info.plist;
@@ -363,7 +480,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.caorunyu.easytodo;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(EASYTODO_APP_ID)";
 				PRODUCT_NAME = EasyTodo;
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -408,11 +525,14 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 9;
 				"CURRENT_PROJECT_VERSION[sdk=macosx*]" = 10;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				EASYTODO_APP_ID = com.caorunyu.easytodo;
+				"EASYTODO_WIDGET_GROUP[sdk=macosx*]" = "$(DEVELOPMENT_TEAM).$(EASYTODO_APP_ID)";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -430,7 +550,6 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_STRICT_CONCURRENCY = minimal;
@@ -438,15 +557,34 @@
 			};
 			name = Release;
 		};
+		97FF1CAE388ED58EA1EAFD29 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = EasyTodoWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(EASYTODO_APP_ID).widget";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
 		FAAC98F51D82072E175FA81B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGNING_ALLOWED = NO;
 				"CODE_SIGNING_ALLOWED[sdk=iphoneos*]" = YES;
-				CODE_SIGNING_REQUIRED = NO;
+				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
 				"CODE_SIGNING_REQUIRED[sdk=iphoneos*]" = YES;
-				CODE_SIGN_IDENTITY = "-";
+				"CODE_SIGNING_REQUIRED[sdk=iphonesimulator*]" = NO;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Config/Mac.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Development";
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = EasyTodo/Info.plist;
@@ -454,7 +592,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.caorunyu.easytodo;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(EASYTODO_APP_ID)";
 				PRODUCT_NAME = EasyTodo;
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -482,6 +620,15 @@
 			buildConfigurations = (
 				FAAC98F51D82072E175FA81B /* Debug */,
 				79F66E9F1A71A0398F9CA483 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		99AE099C67336260EFFA527A /* Build configuration list for PBXNativeTarget "EasyTodoWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				60C1C88F759D03257B16D329 /* Debug */,
+				97FF1CAE388ED58EA1EAFD29 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

@@ -14,8 +14,8 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "9"
-    "MARKETING_VERSION[sdk=macosx*]": "0.1"
-    "CURRENT_PROJECT_VERSION[sdk=macosx*]": "10"
+    "MARKETING_VERSION[sdk=macosx*]": "0.2"
+    "CURRENT_PROJECT_VERSION[sdk=macosx*]": "11"
     CODE_SIGN_STYLE: Automatic
     EASYTODO_APP_ID: com.caorunyu.easytodo
     "EASYTODO_WIDGET_GROUP[sdk=macosx*]": "$(DEVELOPMENT_TEAM).$(EASYTODO_APP_ID)"

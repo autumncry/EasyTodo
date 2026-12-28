@@ -4,22 +4,21 @@ EasyTodo 是用于 macOS 和 iPhone 的原生待办应用。任务保存在本�
 
 ## Mac 下载与安装
 
-[下载 EasyTodo v0.1 安装包](https://github.com/autumncry/EasyTodo/releases/download/v0.1/EasyTodo-v0.1-macOS.dmg)。支持 macOS 15 或更新版本，适用于 Apple 芯片和 Intel Mac。打开 DMG，将 **EasyTodo.app** 拖入 **Applications（应用程序）**，再从「应用程序」启动。
+[下载 EasyTodo v0.2 通用版 ZIP](https://github.com/autumncry/EasyTodo/releases/download/v0.2/EasyTodo-v0.2-macOS.zip) · [发布说明和 SHA-256 校验值](https://github.com/autumncry/EasyTodo/releases/tag/v0.2)
 
-**首次启动提示「无法验证开发者」时**，请先确认安装包来自官方发布页并核对 SHA-256。v0.1 使用临时签名（ad hoc），未经 Apple 公证。确认来源后，可在「终端」逐行执行以下命令。[官方发布页与校验值](https://github.com/autumncry/EasyTodo/releases/tag/v0.1)
+支持 macOS 15 或更新版本的 Apple 芯片和 Intel Mac。包内的 EasyTodo 0.2（构建号 11）和桌面小组件均使用 Developer ID 签名，应用已通过 Apple 公证。
 
-```sh
-xattr -dr com.apple.quarantine "/Applications/EasyTodo.app"
-open "/Applications/EasyTodo.app"
-```
+1. 如已安装旧版，请先退出 EasyTodo。
+2. 在访达中双击 ZIP 解压，将 **EasyTodo.app** 拖入「应用程序」。升级时选择「替换」。
+3. 从「应用程序」启动 EasyTodo。如需在可信局域网内与 iPhone 同步，请允许访问本地网络。
 
-第一行只移除 EasyTodo 的下载隔离标记，第二行启动应用。也可以先尝试打开一次，再在「系统设置 → 隐私与安全性」选择「仍要打开」。如需局域网同步，请在系统单独询问本地网络权限时选择「允许」。[完整安装说明](docs/安装说明.txt) · [Apple 首次打开应用指南](https://support.apple.com/zh-cn/102445)
+升级会保留原有任务。[完整安装说明](docs/安装说明.txt)
 
-## Mac 桌面小组件（开发版）
+## Mac 桌面小组件
 
-首次打开带小组件的 EasyTodo 后，右键点桌面空白处，选择「编辑小组件」，搜索 EasyTodo，选择小、中或大号。默认显示「今天」的未完成待办，包括过期和今晚的任务。右键点小组件，选择「编辑小组件」，可单独切换到「收件箱」或「已加旗帜」。
+首次打开 EasyTodo 后，右键点桌面空白处，选择「编辑小组件」，搜索 EasyTodo，选择小、中或大号。默认显示「今天」的未完成待办，包括过期和今晚的任务。右键点小组件，选择「编辑小组件」，可单独切换到「收件箱」或「已加旗帜」。
 
-点标题打开完整列表，点某一行打开任务详情。主应用在保存或接收同步后更新本机共享摘要，由 macOS 安排刷新。GitHub 上的 v0.1 安装包发布早于此功能。
+点标题打开完整列表，点某一行打开任务详情。主应用在保存或接收同步后更新本机共享摘要，由 macOS 安排刷新。
 
 ## 列表与层级
 
